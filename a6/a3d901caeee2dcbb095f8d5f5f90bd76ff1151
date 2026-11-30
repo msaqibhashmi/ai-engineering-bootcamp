@@ -1,0 +1,21 @@
+README.md
+  s_d542f7bc117488::t_619cb79478e554 2-46
+.gitignore
+  s_d542f7bc117488::t_a65609dbf77c87 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a6a3d901caeee2dcbb095f8d5f5f90bd76ff1151",
+  "prompts": {},
+  "sessions": {
+    "s_d542f7bc117488": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f893a3b5-d8a9-4af2-a258-fe6eec288288",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
