@@ -1,0 +1,30 @@
+web/src/lib/conversation-store.ts
+  s_15cd401f6a1cd1::t_d7a27cb8764526 62-70
+web/src/components/chat/chat.tsx
+  s_15cd401f6a1cd1::t_d4d923c20505ea 129
+web/src/components/chat/sidebar.tsx
+  s_15cd401f6a1cd1::t_d4d923c20505ea 4,7,12,15-20,27-98,107,120,223-230
+web/src/components/ui/dropdown-menu.tsx
+  s_15cd401f6a1cd1::t_d7a27cb8764526 1-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6823492db8351bbe59b95ae2563f12df754dbc66",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_15cd401f6a1cd1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c53f1fa4-82a9-4df2-a06b-c555aaa76882",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
