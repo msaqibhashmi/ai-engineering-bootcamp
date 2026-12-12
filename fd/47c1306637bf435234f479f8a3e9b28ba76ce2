@@ -1,0 +1,40 @@
+Makefile
+  s_857fa46c9973b1::t_e53d5bb67ded09 1-38
+Dockerfile
+  s_857fa46c9973b1::t_ca77524278544d 1-23
+app/main.py
+  s_857fa46c9973b1::t_c3636f21666dae 91-94
+  s_857fa46c9973b1::t_7f414096f27559 1-2,5,7,9,13-14,18-21,23,28,32,35-42,44-46,50-55,59-62,64-71,79,85,88-90,95-155,162-169,171-206
+  s_857fa46c9973b1::t_d8f26fc697f290 3-4,6,8,10-12,15-17,43,47-49,56-58,63,72-78,80-84,86-87,156-161,170
+  s_857fa46c9973b1::t_087af5481ce04b 24-27,29-31,33-34
+  h_313d0615ca5df6 22
+.dockerignore
+  s_857fa46c9973b1::t_35d1ae7879dac0 1-7
+  s_857fa46c9973b1::t_e53d5bb67ded09 8-13
+requirements.txt
+  s_857fa46c9973b1::t_0f10def568c1c3 1-3
+  s_857fa46c9973b1::t_f8e2db0a013aa7 4
+.gitignore
+  s_857fa46c9973b1::t_e53d5bb67ded09 5-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fd47c1306637bf435234f479f8a3e9b28ba76ce2",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_857fa46c9973b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4af99fae-f388-448f-a063-1c1d324d3644",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
