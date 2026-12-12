@@ -54,6 +54,7 @@ class AskReply(BaseModel):
 
 class ModelEntry(BaseModel):
     id: str
+    provider: str | None
     input_per_1k: float | None
     output_per_1k: float | None
     efforts: list[str]

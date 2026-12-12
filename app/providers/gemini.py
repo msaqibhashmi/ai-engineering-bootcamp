@@ -2,64 +2,15 @@
 
 import logging
 from collections.abc import AsyncIterator, Sequence
-from dataclasses import dataclass
-from typing import Protocol
 
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from .schemas import ChatTurn
+from ..gateway import DEFAULT_SYSTEM_PROMPT, Completion, Delta, Finished, UpstreamError
+from ..schemas import ChatTurn
 
-logger = logging.getLogger("sagewing.gemini")
-
-DEFAULT_SYSTEM_PROMPT = (
-    "You are a helpful, concise assistant. Format answers in Markdown and use fenced code "
-    "blocks with a language tag for code."
-)
-
-
-class UpstreamError(Exception):
-    """A model-provider failure, carrying only what is safe to show a client."""
-
-    def __init__(self, status: int, public_message: str):
-        super().__init__(public_message)
-        self.status = status
-        self.public_message = public_message
-
-
-@dataclass(frozen=True)
-class Delta:
-    text: str
-
-
-@dataclass(frozen=True)
-class Finished:
-    prompt_tokens: int
-    total_tokens: int
-
-    @property
-    def output_tokens(self) -> int:
-        # Total minus prompt also covers thinking tokens, which are billed as output.
-        return max(self.total_tokens - self.prompt_tokens, 0)
-
-
-@dataclass(frozen=True)
-class Completion:
-    text: str
-    finished: Finished
-
-
-class Gateway(Protocol):
-    def stream(
-        self, turns: Sequence[ChatTurn], model: str, system_prompt: str | None, effort: str | None
-    ) -> AsyncIterator[Delta | Finished]: ...
-
-    async def complete(
-        self, turns: Sequence[ChatTurn], model: str, system_prompt: str | None, effort: str | None
-    ) -> Completion: ...
-
-    async def aclose(self) -> None: ...
+logger = logging.getLogger("sagewing.providers.gemini")
 
 
 def _contents(turns: Sequence[ChatTurn]) -> list[types.Content]:

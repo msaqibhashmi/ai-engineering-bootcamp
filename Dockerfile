@@ -20,5 +20,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
 
-# GEMINI_API_KEY must be provided at runtime (never baked into the image).
+# Provider API keys (GEMINI_/OPENAI_/ANTHROPIC_API_KEY) must be provided at runtime (never baked into the image).
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

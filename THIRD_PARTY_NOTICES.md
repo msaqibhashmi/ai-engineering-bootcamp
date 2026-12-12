@@ -22,6 +22,8 @@ the three notes at the end.
 | FastAPI, Pydantic | MIT |
 | Uvicorn, python-dotenv | BSD-3-Clause |
 | google-genai | Apache-2.0 |
+| openai (Python SDK) | Apache-2.0 |
+| anthropic (Python SDK) | MIT |
 | [Geist](https://vercel.com/font) font (loaded via `next/font`) | SIL Open Font License 1.1 |
 
 ## Notes
@@ -33,7 +35,8 @@ the three notes at the end.
 
 ## Trademarks and affiliation
 
-Gemini and Google are trademarks of Google LLC. Next.js and Vercel are trademarks of
+Gemini and Google are trademarks of Google LLC; OpenAI and GPT of OpenAI, Inc.; Claude of
+Anthropic, PBC. Next.js and Vercel are trademarks of
 Vercel, Inc. Sagewing is an independent project and is not affiliated with, endorsed
 by, or sponsored by any of them. Model names appear only to identify which model is in use.
 The Sagewing logo is original artwork released under the project's MIT license; the
