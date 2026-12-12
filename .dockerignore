@@ -11,3 +11,14 @@ ngrok
 ngrok.log
 ngrok.yml
 .ngrok/
+.api_token
+web
+docker-compose.yml
+Makefile
+tests
+pytest.ini
+requirements-dev.txt
+.pytest_cache
+docs
+LICENSE
+THIRD_PARTY_NOTICES.md
