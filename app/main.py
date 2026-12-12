@@ -1,4 +1,4 @@
-"""Sagewing API: streaming chat and one-shot answers on Google Gemini."""
+"""Sagewing API: streaming chat and one-shot answers on Gemini, OpenAI or Claude models."""
 
 import json
 import logging
@@ -9,8 +9,8 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 
-from .catalog import CATALOG, allowed_model_ids, efforts_for, estimate_cost
-from .gemini import Delta, Finished, Gateway, GeminiGateway, UpstreamError
+from .catalog import CATALOG, allowed_model_ids, efforts_for, estimate_cost, provider_for
+from .gateway import Delta, Finished, Gateway, UpstreamError, build_gateway
 from .guard import build_access_guard
 from .schemas import (
     AskReply,
@@ -21,7 +21,7 @@ from .schemas import (
     ModelList,
     TokenUsage,
 )
-from .settings import Settings
+from .settings import DEFAULT_MODEL, Settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("sagewing")
@@ -38,20 +38,31 @@ def create_app(settings: Settings | None = None, gateway: Gateway | None = None)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if gateway is None and not settings.gemini_api_key:
-            raise RuntimeError("GEMINI_API_KEY environment variable is not set")
+        if not settings.providers:
+            raise RuntimeError(
+                "Set at least one of GEMINI_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY"
+            )
         if not settings.access_token:
             logger.warning("API_ACCESS_TOKEN is not set: the API is unauthenticated (dev only)")
-        app.state.gateway = gateway or GeminiGateway(settings.gemini_api_key)
+        app.state.gateway = gateway or build_gateway(settings)
         yield
         await app.state.gateway.aclose()
 
     app = FastAPI(title="Sagewing API", version="2.0.0", lifespan=lifespan)
     guard = Depends(build_access_guard(settings))
-    allowed = allowed_model_ids(settings.default_model)
+    allowed = allowed_model_ids(settings.providers, settings.default_model)
+    if settings.default_model and settings.default_model not in allowed:
+        raise RuntimeError(
+            f"DEFAULT_MODEL '{settings.default_model}' is unknown or its provider has no API key"
+        )
+    default_model = settings.default_model or (
+        DEFAULT_MODEL
+        if DEFAULT_MODEL in allowed
+        else min(allowed, key=lambda m: CATALOG[m].output_per_million, default="")
+    )
 
     def pick_model(requested: str | None) -> str:
-        model = requested or settings.default_model
+        model = requested or default_model
         if model not in allowed:
             raise HTTPException(status_code=400, detail=f"Unsupported model '{model}'. Allowed: {allowed}")
         return model
@@ -107,12 +118,13 @@ def create_app(settings: Settings | None = None, gateway: Gateway | None = None)
             spec = CATALOG.get(model_id)
             return ModelEntry(
                 id=model_id,
+                provider=provider_for(model_id),
                 input_per_1k=spec.input_per_million / 1000 if spec else None,
                 output_per_1k=spec.output_per_million / 1000 if spec else None,
                 efforts=list(efforts_for(model_id)),
             )
 
-        return ModelList(default=settings.default_model, models=[entry(m) for m in allowed])
+        return ModelList(default=default_model, models=[entry(m) for m in allowed])
 
     @app.post("/chat/stream", dependencies=[guard])
     async def chat_stream(request: ChatRequest) -> StreamingResponse:

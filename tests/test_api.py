@@ -1,10 +1,12 @@
+import asyncio
 import json
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.catalog import estimate_cost
-from app.gemini import Completion, Delta, Finished, UpstreamError
+from app.gateway import Completion, Delta, Finished, MultiGateway, UpstreamError
+from app.schemas import ChatTurn
 from app.main import create_app
 from app.settings import Settings
 
@@ -186,3 +188,60 @@ def test_forwarded_for_prefix_cannot_dodge_the_limit():
             for i in range(3)
         ]
     assert codes == [200, 200, 429]
+
+
+def multi_client(**keys):
+    settings = Settings(access_token=TOKEN, rate_limit_per_minute=100, **keys)
+    return TestClient(create_app(settings, FakeGateway()))
+
+
+def test_models_cover_every_provider_with_a_key():
+    with multi_client(gemini_api_key="x", openai_api_key="x", anthropic_api_key="x") as client:
+        body = client.get("/models", headers=AUTH).json()
+    providers = {m["provider"] for m in body["models"]}
+    assert providers == {"gemini", "openai", "anthropic"}
+    assert body["default"] == "gemini-3.5-flash-lite"
+
+
+def test_models_exclude_providers_without_a_key():
+    with multi_client(anthropic_api_key="x") as client:
+        body = client.get("/models", headers=AUTH).json()
+        refused = client.post(
+            "/chat/stream", json={**CONVERSATION, "model": "gpt-6-luna"}, headers=AUTH
+        )
+    assert {m["provider"] for m in body["models"]} == {"anthropic"}
+    assert body["default"] == "claude-haiku-5-5"  # cheapest enabled model
+    assert refused.status_code == 400
+
+
+def test_app_refuses_to_start_without_any_key():
+    with pytest.raises(RuntimeError):
+        with multi_client():
+            pass
+
+
+def test_unavailable_default_model_fails_at_startup():
+    with pytest.raises(RuntimeError):
+        create_app(Settings(openai_api_key="x", default_model="claude-opus-5-5"), FakeGateway())
+
+
+class TaggedGateway(FakeGateway):
+    def __init__(self, tag):
+        super().__init__()
+        self.tag = tag
+
+    async def complete(self, turns, model, system_prompt, effort):
+        return Completion(self.tag, Finished(1, 2))
+
+
+def test_multigateway_routes_by_model_provider():
+    gateway = MultiGateway({"gemini": TaggedGateway("g"), "anthropic": TaggedGateway("a")})
+    turns = [ChatTurn(role="user", content="hi")]
+
+    def text(model):
+        return asyncio.run(gateway.complete(turns, model, None, None)).text
+
+    assert text("claude-opus-5-5") == "a"
+    assert text("gemini-3.8-flash") == "g"
+    with pytest.raises(UpstreamError):
+        text("gpt-6-luna")

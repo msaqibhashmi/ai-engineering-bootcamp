@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for AI coding agents and contributors. Sagewing is a Gemini chat app: FastAPI API (`app/`) plus a Next.js client (`web/`). Phase 1 (generic chat) is done; Phase 2 (server-side conversations) and Phase 3 (RAG) are next.
+Guide for AI coding agents and contributors. Sagewing is a chat app for Gemini, OpenAI and Claude models: FastAPI API (`app/`) plus a Next.js client (`web/`). Phase 1 (generic chat) is done; Phase 2 (server-side conversations) and Phase 3 (RAG) are next.
 
 Read `web/AGENTS.md` before touching `web/`: this Next.js version (16.x) differs from older releases, and its docs ship in `web/node_modules/next/dist/docs/`.
 
@@ -19,7 +19,7 @@ Compose is invoked as `docker compose` or `docker-compose`, whichever exists; th
 ## Architecture
 
 ```
-Browser -> web (Next.js server routes) -> api (FastAPI) -> Gemini
+Browser -> web (Next.js server routes) -> api (FastAPI) -> Gemini | OpenAI | Anthropic
 ```
 
 - The browser never talks to the API. `web/src/app/api/*/route.ts` proxy with `web/src/lib/upstream.ts`, which adds the bearer token and the client IP. Keep it that way: no token or API URL in client code.
@@ -29,11 +29,12 @@ Browser -> web (Next.js server routes) -> api (FastAPI) -> Gemini
 
 | File | Role |
 |------|------|
-| `settings.py` | Frozen `Settings` from env (`GEMINI_API_KEY`, `GEMINI_MODEL`, `API_ACCESS_TOKEN`, `RATE_LIMIT_PER_MIN`) |
-| `catalog.py` | Model allow-list, prices, supported reasoning efforts per model. **Add or change models here only.** |
+| `settings.py` | Frozen `Settings` from env (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEFAULT_MODEL`, `API_ACCESS_TOKEN`, `RATE_LIMIT_PER_MIN`); `providers` = those with a key |
+| `catalog.py` | Model allow-list, owning provider, prices, supported reasoning efforts per model. **Add or change models here only.** |
 | `schemas.py` | Pydantic request/response models and input limits |
 | `guard.py` | Bearer auth and sliding-window rate limit |
-| `gemini.py` | `GeminiGateway`: the only code that imports the Gemini SDK |
+| `gateway.py` | Provider-neutral `Delta`/`Finished`/`UpstreamError`, the `Gateway` protocol, `MultiGateway` (routes by model) and `build_gateway` |
+| `providers/` | `gemini.py`, `openai.py`, `anthropic.py`: the only code that imports each SDK |
 | `main.py` | `create_app(settings, gateway)` and routes |
 
 Tests inject a fake gateway through `create_app`; they need no key or network.
@@ -54,12 +55,17 @@ Tests inject a fake gateway through `create_app`; they need no key or network.
 - **TypeScript:** strict mode, no `any`. Lint must pass; the React Compiler-style `react-hooks` rules are enforced (no mutating values during render).
 - **UI:** match the existing look: pill tooltips, `rounded-full` icon hover with a 200ms transition, `cursor-pointer` on clickable non-button elements. Check both light and dark themes.
 - **Dependencies:** permissive licenses only (MIT, Apache, BSD, ISC). Record notable ones in `THIRD_PARTY_NOTICES.md`.
-- **Prices:** `catalog.py` prices are estimates; update them from Google's pricing page and keep the `/models` response in sync.
+- **Prices:** `catalog.py` prices are estimates; update them from each provider's pricing page and keep the `/models` response in sync.
+
+## Adding a provider or model
+
+- **Model:** add a `ModelSpec` in `catalog.py` (id, provider, prices, efforts). Nothing else changes.
+- **Provider:** add `app/providers/<name>.py` with a class implementing `Gateway`, translate its SDK errors to `UpstreamError`, add the key to `Settings` and `build_gateway`, and the id prefix to `_PREFIXES` in `catalog.py`. Add the SDK to `requirements.txt` and `THIRD_PARTY_NOTICES.md`.
 
 ## Roadmap hooks
 
 - **Phase 2, conversations:** add storage in the API (SQLite is the plan), endpoints for list/get/create/delete, then replace `conversation-store.ts` internals. Keep `useConversations` and component props stable.
-- **Phase 3, RAG:** add an ingestion path and a retrieval step ahead of `GeminiGateway`, with citations in `message.tsx`. Keep retrieval behind its own module so `main.py` stays thin.
+- **Phase 3, RAG:** add an ingestion path and a retrieval step ahead of the gateway, with citations in `message.tsx`. Keep retrieval behind its own module so `main.py` stays thin.
 
 ## Do not
 

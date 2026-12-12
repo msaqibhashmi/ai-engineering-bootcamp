@@ -17,7 +17,7 @@ build: ## Build the api and web images
 	$(COMPOSE) build
 
 up: ## Build and start api + web in the background (reads .env)
-	@test -f .env || { echo "Missing .env with GEMINI_API_KEY=..."; exit 1; }
+	@test -f .env || { echo "Missing .env with at least one of GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY"; exit 1; }
 	$(COMPOSE) up -d --build
 	@echo "Web: http://localhost:$(WEB_PORT)   API docs: http://localhost:$(API_PORT)/docs"
 
