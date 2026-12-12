@@ -1,46 +1,94 @@
-# ai-engineering-bootcamp
+<p align="center"><img src="web/src/app/icon.svg" alt="Sagewing logo" width="96"></p>
 
-My working repo for the **[Agentic AI Engineering Bootcamp and Certificate](https://maven.com/tailabs/ai-engineering-bootcamp)** by [TAI Labs](https://maven.com/tailabs) on Maven.
+# Sagewing
 
-- **Instructors:** Dr. Aki Wijesundara and Manu Jayawardana
-- **Format:** Live cohort, about 5 hrs/week (2 hrs live, 2 hrs projects, 1 hr async), followed by a build sprint
-- **Live sessions:** 4 Friday engineering sessions (build and deploy with live debugging) plus 1 Thursday Evals masterclass
-- **Prerequisites:** Basic Python and a coding agent (Claude Code or Cursor); no prior AI/ML background needed
+An open-source chat app on Google Gemini. A FastAPI backend handles streaming, auth, rate limiting and cost tracking; a Next.js web client gives you a familiar chat UI with model and reasoning-effort pickers, searchable history and light/dark themes.
 
-## Course content
+<p align="center"><img src="docs/demo.gif" alt="Sagewing demo: ask a question, stream the answer, switch model, search chats, toggle theme" width="800"></p>
 
-| # | Module | What it covers |
-|---|--------|----------------|
-| 1 | **Engineer against a model** | Live LLM service with structured outputs, guardrails and validation; token economics (cost, latency, model selection); context engineering |
-| 2 | **RAG and retrieval** | Embeddings, vector search, chunking, reranking on your own data; measuring retrieval quality; knowing when RAG is the wrong tool |
-| 3 | **Agents and orchestration** | Hand-written agent loop with tool calling before frameworks; multi-agent orchestration with LangGraph; MCP (tools) and A2A (agent-to-agent); loop and graph engineering |
-| 4 | **Evals (TRACE framework)** | Traces and error analysis; code assertions and validated LLM-as-judge gated in CI; trajectory-based and sandboxed agent evaluation |
-| 5 | **Agent memory and skills** | Short-term, long-term and skill-based memory; graph + vector hybrid memory with consolidation; always-on agent connected to WhatsApp or Slack |
-| 6 | **Capstone and portfolio** | One capstone built in weekly increments, evaluated and deployed; Demo Day; interview prep on defending design decisions |
+> Not affiliated with Google. Bring your own [Gemini API key](https://aistudio.google.com/apikey).
 
-## Weekly builds
+## Features
 
-| Week | Build |
-|------|-------|
-| 1 | Production LLM API endpoint |
-| 2 | RAG pipeline, measured and improved |
-| 3 | Multi-agent system |
-| 4 | Evaluated build with traces; agent with memory |
-| Sprint | Final capstone, deployed and presented at Demo Day |
+- **Streaming chat** over Server-Sent Events, with Markdown, GFM tables and syntax-highlighted code
+- **Model picker** (sorted by price, high to low) and **reasoning effort** (Auto, minimal, low, medium, high), limited to what each model supports
+- **Per-reply usage**: model, tokens, latency and estimated cost in USD
+- **Conversations** saved in your browser, grouped by date, with delete, regenerate and copy
+- **Search** (`Cmd/Ctrl+K`) across titles and message text, with highlighted matches
+- **Collapsible sidebar** that shrinks to an icon rail; light and dark themes
+- **Secure by default**: the browser never sees the API token, requests are rate limited, and inputs are size-capped
 
-## Tech stack
+## Quick start
 
-LLM APIs (OpenAI), LangGraph, MCP, A2A, a vector database, Claude Code / Cursor, and TRACE-style evals with LLM-as-judge and CI gating.
+Requirements: Docker, `make`, and a Gemini API key.
 
-## Outcomes
+```bash
+echo "GEMINI_API_KEY=your-key-here" > .env   # no quotes; .env is git-ignored
+make up                                      # builds and starts api (:8000) + web (:3000)
+```
 
-- Agentic AI Engineering certificate
-- Portfolio of deployed systems: LLM service, measured RAG pipeline, multi-agent system, evaluated build, agent with memory
-- Public capstone demo and GitHub repo
+Open <http://localhost:3000>. Stop with `make down`.
 
-## Repo conventions
+| Command | What it does |
+|---------|--------------|
+| `make up` / `make down` | Build and start / stop both services |
+| `make restart` | Rebuild and restart |
+| `make logs` / `make status` | Follow logs / show service status |
+| `make test` | Run the API test suite in a container |
+| `make web-dev` | Next.js with hot reload against the running API |
+| `make tunnel` | Expose the web app publicly with ngrok (start with `TRUSTED_PROXY_HOPS=1 make up`) |
+| `make clean` | Remove containers and locally built images |
 
-- Secrets live in `.env` (git-ignored; never commit it). Use placeholders in any shared examples.
-- Use anonymized or synthetic data only for exercises.
+`make up` generates `.api_token` (git-ignored), the shared secret between web and API.
 
-> Course details are summarized from the public [Maven course page](https://maven.com/tailabs/ai-engineering-bootcamp) and may change between cohorts.
+## Configuration
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `GEMINI_API_KEY` | required | Google AI Studio key |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Default model |
+| `API_ACCESS_TOKEN` | generated by `make up` | Bearer token the web server uses to call the API |
+| `RATE_LIMIT_PER_MIN` | `30` | Requests per minute per client |
+| `TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front of the web app. Use `1` behind ngrok so rate limits are per user; at `0`, `X-Forwarded-For` is ignored (it is client-controlled) and all web traffic shares one limit |
+
+## Architecture
+
+```
+Browser ──▶ Next.js (web :3000) ──▶ FastAPI (api :8000) ──▶ Gemini API
+            server routes proxy      bearer auth + rate limit
+            and hold the token       SSE streaming, cost estimates
+```
+
+- `web/`: Next.js, React, Tailwind, shadcn/ui. Server routes under `src/app/api/` proxy to the API so the token stays server-side.
+- `app/`: FastAPI, split into `settings`, `catalog` (models and prices), `schemas`, `guard` (auth and rate limit), `gemini` (SDK wrapper) and `main` (routes).
+- `tests/`: API tests with a fake gateway, so no key or network is needed.
+
+### API
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /health` | Liveness check (no auth) |
+| `GET /models` | Allowed models, prices per 1K tokens and supported efforts |
+| `POST /chat/stream` | Multi-turn chat as SSE: `token`, `usage`, `done` or `error` events |
+| `POST /ask` | One question, one complete answer plus usage |
+
+Interactive docs at <http://localhost:8000/docs>. Prices live in `app/catalog.py`; check Google's pricing page before relying on the cost estimates.
+
+## Roadmap
+
+1. **Generic chat** (done)
+2. **Conversations**: server-side persistence in place of browser storage
+3. **RAG**: answers grounded in your own documents
+
+## About this repo
+
+Built as a working project for the [Agentic AI Engineering Bootcamp](https://maven.com/tailabs/ai-engineering-bootcamp) by TAI Labs on Maven, following its path from a production LLM endpoint toward retrieval and agents.
+
+## Contributing and security
+
+- Never commit `.env` or `.api_token`; use placeholders in examples.
+- Use anonymized or synthetic data only.
+
+## License
+
+[MIT](LICENSE). Dependency licenses and trademark notes are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

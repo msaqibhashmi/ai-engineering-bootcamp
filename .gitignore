@@ -8,3 +8,5 @@ ngrok
 ngrok.log
 ngrok.yml
 .ngrok/
+.api_token
+.pytest_cache/
