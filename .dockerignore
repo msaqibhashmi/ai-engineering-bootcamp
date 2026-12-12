@@ -1,0 +1,13 @@
+.env
+.git
+.venv
+__pycache__
+*.pyc
+.DS_Store
+README.md
+
+# ngrok
+ngrok
+ngrok.log
+ngrok.yml
+.ngrok/
