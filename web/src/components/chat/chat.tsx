@@ -126,6 +126,7 @@ export function Chat() {
         onNewChat={newChat}
         onSearch={() => setSearchOpen(true)}
         onSelect={selectChat}
+        onRename={conversationStore.rename}
         onDelete={deleteChat}
         onClose={toggleSidebar}
       />
