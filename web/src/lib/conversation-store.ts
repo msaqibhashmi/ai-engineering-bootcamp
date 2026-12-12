@@ -59,6 +59,15 @@ export const conversationStore = {
     commit([updated, ...list.filter((c) => c.id !== id)]);
   },
 
+  /** Rename without touching order or timestamps. Blank titles are ignored. */
+  rename(id: string, title: string) {
+    const next = title.replace(/\s+/g, " ").trim().slice(0, 100);
+    if (!next) return;
+    const list = read();
+    if (!list.some((c) => c.id === id && c.title !== next)) return;
+    commit(list.map((c) => (c.id === id ? { ...c, title: next } : c)));
+  },
+
   remove(id: string) {
     commit(read().filter((c) => c.id !== id));
   },

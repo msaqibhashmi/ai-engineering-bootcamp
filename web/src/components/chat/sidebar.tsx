@@ -1,19 +1,100 @@
 "use client";
 
 import {
+  MoreHorizontalIcon,
   PanelLeftCloseIcon,
   PanelLeftIcon,
+  PencilIcon,
   SearchIcon,
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TipButton } from "@/components/ui/tip-button";
 import { BRAND } from "@/lib/brand";
 import { type Conversation, groupByRecency } from "@/lib/conversations";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
+
+function ChatRow({
+  conversation: c,
+  active,
+  onSelect,
+  onRename,
+  onDelete,
+}: {
+  conversation: Conversation;
+  active: boolean;
+  onSelect: () => void;
+  onRename: (title: string) => void;
+  onDelete: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+
+  function finish(save: boolean, value: string) {
+    setEditing(false);
+    if (save) onRename(value);
+  }
+
+  if (editing) {
+    return (
+      <li className="px-1 py-0.5">
+        <input
+          autoFocus
+          defaultValue={c.title}
+          maxLength={100}
+          aria-label="Chat name"
+          onFocus={(e) => e.currentTarget.select()}
+          onBlur={(e) => finish(true, e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) finish(true, e.currentTarget.value);
+            else if (e.key === "Escape") finish(false, "");
+          }}
+          className="w-full rounded-lg border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
+      </li>
+    );
+  }
+
+  return (
+    <li className="group relative">
+      <button
+        onClick={onSelect}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "w-full truncate rounded-lg px-3 py-2 pr-9 text-left text-sm transition-colors hover:bg-muted",
+          active && "bg-muted font-medium",
+        )}
+      >
+        {c.title}
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Chat options: ${c.title}`}
+          className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full opacity-0 transition-opacity duration-200 outline-none group-hover:opacity-100 hover:bg-background focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:opacity-100"
+        >
+          <MoreHorizontalIcon className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent finalFocus={false}>
+          <DropdownMenuItem onClick={() => setEditing(true)}>
+            <PencilIcon /> Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={onDelete}>
+            <Trash2Icon /> Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
+  );
+}
 
 export function Sidebar({
   conversations,
@@ -23,6 +104,7 @@ export function Sidebar({
   onNewChat,
   onSearch,
   onSelect,
+  onRename,
   onDelete,
   onClose,
 }: {
@@ -35,6 +117,7 @@ export function Sidebar({
   onNewChat: () => void;
   onSearch: () => void;
   onSelect: (id: string) => void;
+  onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
 }) {
@@ -137,27 +220,14 @@ export function Sidebar({
                 <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</h2>
                 <ul>
                   {group.items.map((c) => (
-                    <li key={c.id} className="group relative">
-                      <button
-                        onClick={() => onSelect(c.id)}
-                        aria-current={c.id === activeId ? "page" : undefined}
-                        className={cn(
-                          "w-full truncate rounded-lg px-3 py-2 pr-9 text-left text-sm transition-colors hover:bg-muted",
-                          c.id === activeId && "bg-muted font-medium",
-                        )}
-                      >
-                        {c.title}
-                      </button>
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        aria-label={`Delete chat: ${c.title}`}
-                        onClick={() => onDelete(c.id)}
-                        className="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                      >
-                        <Trash2Icon />
-                      </Button>
-                    </li>
+                    <ChatRow
+                      key={c.id}
+                      conversation={c}
+                      active={c.id === activeId}
+                      onSelect={() => onSelect(c.id)}
+                      onRename={(title) => onRename(c.id, title)}
+                      onDelete={() => onDelete(c.id)}
+                    />
                   ))}
                 </ul>
               </div>
