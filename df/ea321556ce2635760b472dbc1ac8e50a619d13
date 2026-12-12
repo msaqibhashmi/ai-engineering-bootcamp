@@ -1,0 +1,62 @@
+docker-compose.yml
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 6
+app/providers/anthropic.py
+  s_15cd401f6a1cd1::t_0662a04f902ce6 1-87
+requirements.txt
+  s_15cd401f6a1cd1::t_0662a04f902ce6 4-5
+app/main.py
+  s_15cd401f6a1cd1::t_5a412c9c1ddc9e 61
+  s_15cd401f6a1cd1::t_0662a04f902ce6 1,12-13,24,41-44,47,53-60,62,65,121,127
+app/gateway.py
+  s_15cd401f6a1cd1::t_9191fda306dc56 1-107
+app/catalog.py
+  s_15cd401f6a1cd1::t_0662a04f902ce6 9,16-23,27-38,43-50,52-61,63-65
+app/providers/gemini.py
+  s_15cd401f6a1cd1::t_8535c10148bc24 15
+  s_15cd401f6a1cd1::t_9191fda306dc56 1-14,16-87
+THIRD_PARTY_NOTICES.md
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 25-26,38-39
+app/settings.py
+  s_15cd401f6a1cd1::t_0662a04f902ce6 14-18,23-32,39-42
+AGENTS.md
+  s_15cd401f6a1cd1::t_266748579dad41 22,59-63
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 3,32-33,36-37,58,68
+tests/test_api.py
+  s_15cd401f6a1cd1::t_8535c10148bc24 8,191-236,238,246
+  s_15cd401f6a1cd1::t_6e5a54761095dc 1,9,237,239-245,247
+Dockerfile
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 23
+Makefile
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 20
+README.md
+  s_15cd401f6a1cd1::t_45ce7fd375fd42 1-3,7-14
+  s_15cd401f6a1cd1::t_266748579dad41 70
+  s_15cd401f6a1cd1::t_4e302da381f8d3 16
+  s_15cd401f6a1cd1::t_4634f9a6211fc4 20,34,37,59-62,76,88-90,94
+  s_15cd401f6a1cd1::t_4f28221f443951 15
+app/providers/openai.py
+  s_15cd401f6a1cd1::t_0662a04f902ce6 1-82
+app/schemas.py
+  s_15cd401f6a1cd1::t_0662a04f902ce6 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dfea321556ce2635760b472dbc1ac8e50a619d13",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_15cd401f6a1cd1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c53f1fa4-82a9-4df2-a06b-c555aaa76882",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
