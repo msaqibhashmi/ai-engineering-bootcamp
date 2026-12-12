@@ -1,0 +1,212 @@
+web/package.json
+  s_15cd401f6a1cd1::t_60ca76069a0c16 2,37-39
+  s_15cd401f6a1cd1::t_63e16406957251 12,14-15,17,21,25-26
+  s_15cd401f6a1cd1::t_c4fa82d16f6039 13,16
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1,3-11,18,20,27-36,40
+  s_15cd401f6a1cd1::t_1699dde3435f8e 19,22-24
+web/src/lib/chat.ts
+  s_15cd401f6a1cd1::t_85bec3a94a202b 16-18,23
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 1-15,19-22,24-75
+web/src/app/layout.tsx
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 3,9,27,30-31,33-34
+  s_15cd401f6a1cd1::t_98be3070f43349 4,32
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-2,6-8,10-18,21-26,28-29,35-37
+  s_15cd401f6a1cd1::t_60ca76069a0c16 5,19-20
+web/.dockerignore
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 1-6
+web/src/components/chat/markdown.tsx
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-61
+web/src/components/ui/button.tsx
+  s_15cd401f6a1cd1::t_63e16406957251 1-57
+web/src/app/api/chat/route.ts
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 1-29
+.gitignore
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 11
+  s_15cd401f6a1cd1::t_799078a225e4e1 12
+app/guard.py
+  s_15cd401f6a1cd1::t_b0d0ef244c91c4 50-53
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1-49,54-62
+.dockerignore
+  s_15cd401f6a1cd1::t_42470c50d5671c 18-20
+  s_15cd401f6a1cd1::t_799078a225e4e1 21
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 14-17
+  s_15cd401f6a1cd1::t_899da977ea6a1f 22-24
+web/src/components/chat/search-dialog.tsx
+  s_15cd401f6a1cd1::t_e9b83dacab3ee6 49,55-56
+  s_15cd401f6a1cd1::t_b0512a04014ada 1-2,4-48,50-54,57-99,101-175
+  s_15cd401f6a1cd1::t_f02ea35eeb0af8 3
+  s_15cd401f6a1cd1::t_2611d7e38327c6 100
+web/src/hooks/use-chat-settings.ts
+  s_15cd401f6a1cd1::t_856e9ef0244032 1-56
+app/gemini.py
+  s_15cd401f6a1cd1::t_fdf058e0d43ef0 55,59,75-81,103,109,123,127
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1-54,56-58,60-74,82-102,104-108,110-122,124-126,128-136
+web/src/components/ui/tip-button.tsx
+  s_15cd401f6a1cd1::t_98be3070f43349 1-4,6-11,13-19,25-30
+  s_15cd401f6a1cd1::t_dff1ac943a5981 22
+  s_15cd401f6a1cd1::t_b8fb0c377958ef 5,12,20-21,23-24
+web/src/components/ui/textarea.tsx
+  s_15cd401f6a1cd1::t_63e16406957251 1-17
+web/src/components/chat/theme-toggle.tsx
+  s_15cd401f6a1cd1::t_98be3070f43349 5,11-13,20
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-4,6-10,14-19,21-22
+web/src/lib/upstream.ts
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 1-4,20-23,26-46
+  s_15cd401f6a1cd1::t_b0d0ef244c91c4 5-19,24-25
+AGENTS.md
+  s_15cd401f6a1cd1::t_17915441e4eb96 1-67
+web/src/lib/brand.ts
+  s_15cd401f6a1cd1::t_60ca76069a0c16 1-5
+web/src/app/page.tsx
+  s_15cd401f6a1cd1::t_81649ed8f3335c 2-3,5
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 1,4
+web/src/lib/conversations.ts
+  s_15cd401f6a1cd1::t_6754a3a17366bf 76
+  s_15cd401f6a1cd1::t_b0512a04014ada 70-75,77-84
+  s_15cd401f6a1cd1::t_85bec3a94a202b 1-69
+app/schemas.py
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1-6,9-24,26-39,41-58,60-64
+  s_15cd401f6a1cd1::t_fdf058e0d43ef0 7-8,25,40,59
+web/src/components/chat/pickers.tsx
+  s_15cd401f6a1cd1::t_856e9ef0244032 1-34,36-65,67-75
+  s_15cd401f6a1cd1::t_7e3f21e104695c 35,66
+app/main.py
+  s_15cd401f6a1cd1::t_fdf058e0d43ef0 12,59-65,82-84,112,121-122,124,134,138-141
+  s_15cd401f6a1cd1::t_305c78adfc5a83 3,6,10
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1,9,13-22,24,27,30-31,34-35,37,39-47,49-51,53-57,67-74,76-77,79-81,85-111,113,115,117-119,123,125-126,129-131,133,135,137,142-145,147,150
+  s_15cd401f6a1cd1::t_f225b2023791ae 23
+  s_15cd401f6a1cd1::t_9e91e2fadafe31 120
+  s_15cd401f6a1cd1::t_f27fd3867473e1 11
+web/src/lib/utils.ts
+  s_15cd401f6a1cd1::t_63e16406957251 1
+web/src/components/chat/composer.tsx
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-3,5-6,8-10,12-15,18-22,27-43,45-50,52-58,60,82-84
+  s_15cd401f6a1cd1::t_b8fb0c377958ef 4,11,16-17,23-26
+  s_15cd401f6a1cd1::t_7e3f21e104695c 44,51,59,61-81
+  s_15cd401f6a1cd1::t_60ca76069a0c16 7
+Makefile
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 1-4,7-8,16-17,19,21-22,24-25,29-36,43-44,47,49-50
+  s_15cd401f6a1cd1::t_42470c50d5671c 11,38-41
+  s_15cd401f6a1cd1::t_148a93c77d07a7 5-6,46
+web/src/components/chat/chat.tsx
+  s_15cd401f6a1cd1::t_b0512a04014ada 16,37,47-58,115-120,127
+  s_15cd401f6a1cd1::t_6d80cf3085b50b 134
+  s_15cd401f6a1cd1::t_856e9ef0244032 3-4,6,9-10,12,15,17,27-36,42-46,73-84,90-95,98-112,114,121-126,128-133,136,138-141,146-164,166-180
+  s_15cd401f6a1cd1::t_60ca76069a0c16 5,11
+  s_15cd401f6a1cd1::t_7e3f21e104695c 182-198
+  s_15cd401f6a1cd1::t_98be3070f43349 7,137
+  s_15cd401f6a1cd1::t_b8fb0c377958ef 85-89,135,142-145,181
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-2,8,13-14,18-26,38-41,59-72,96-97,113,165,199-203
+web/components.json
+  s_15cd401f6a1cd1::t_63e16406957251 1-25
+app/settings.py
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1-29
+web/src/components/ui/tooltip.tsx
+  s_15cd401f6a1cd1::t_b8fb0c377958ef 30,52
+  s_15cd401f6a1cd1::t_63e16406957251 1-29,31-51,53-64
+docker-compose.yml
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 3-18,21-26
+  s_15cd401f6a1cd1::t_60ca76069a0c16 1-2
+  s_15cd401f6a1cd1::t_b0d0ef244c91c4 19-20
+web/src/components/brand/logo.tsx
+  s_15cd401f6a1cd1::t_60ca76069a0c16 1-28
+web/src/components/ui/dialog.tsx
+  s_15cd401f6a1cd1::t_8b7a1b57854e4b 1-160
+README.md
+  s_15cd401f6a1cd1::t_89251e078b6967 82,84,86,88
+  s_15cd401f6a1cd1::t_f285d5a3a8bb3d 5,7,11,13-19,21,23,25-28,30,32-38,40,42,44-51,54-81,83,85,87,89-90
+  s_15cd401f6a1cd1::t_17915441e4eb96 39,52
+  s_15cd401f6a1cd1::t_1dddc67e3d3376 1,3,9,91-94
+  s_15cd401f6a1cd1::t_7063a64c739f20 53
+web/.gitignore
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-41
+web/src/components/chat/sidebar.tsx
+  s_15cd401f6a1cd1::t_856e9ef0244032 1-2,10-11,13,15-23,25-30,32-35,37-40,42-53,56,58-59,121-124,126-131,133-170,172-176
+  s_15cd401f6a1cd1::t_6d80cf3085b50b 3-9,31,54-55,57,60-67,75-77,79,81-100,171
+  s_15cd401f6a1cd1::t_6fb0a7359de906 101,105
+  s_15cd401f6a1cd1::t_df29bf24dc91b3 68-74,78,80
+  s_15cd401f6a1cd1::t_b8fb0c377958ef 102-104,106-112
+  s_15cd401f6a1cd1::t_98be3070f43349 12
+  s_15cd401f6a1cd1::t_b0512a04014ada 14,24,36,41,113-120,132
+  s_15cd401f6a1cd1::t_7e3f21e104695c 125
+Dockerfile
+  s_15cd401f6a1cd1::t_60ca76069a0c16 2
+web/src/hooks/use-chat.ts
+  s_15cd401f6a1cd1::t_85bec3a94a202b 4,6,39,69,91-100,105
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-3,5,7-38,40-68,70-90,101-104,106
+web/eslint.config.mjs
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-18
+LICENSE
+  s_15cd401f6a1cd1::t_1dddc67e3d3376 1-21
+web/Dockerfile
+  s_15cd401f6a1cd1::t_9e99ed427d96b8 14
+  s_15cd401f6a1cd1::t_c0e118e4b38f8d 1-13,15-30
+web/tsconfig.json
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-34
+web/src/components/ui/input.tsx
+  s_15cd401f6a1cd1::t_93e5eecb588ece 1-19
+web/src/hooks/use-conversations.ts
+  s_15cd401f6a1cd1::t_85bec3a94a202b 1-12
+web/src/app/globals.css
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 4
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1,5,7-10,12,50-51,85-86,119
+  s_15cd401f6a1cd1::t_63e16406957251 2-3,6,11,13-49,52-84,87-118,120-131
+web/AGENTS.md
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-17
+requirements-dev.txt
+  s_15cd401f6a1cd1::t_42470c50d5671c 1-2
+web/src/app/api/models/route.ts
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 1-17
+app/catalog.py
+  s_15cd401f6a1cd1::t_fdf058e0d43ef0 11-12,22-23,35-41
+  s_15cd401f6a1cd1::t_9a91786032e9cc 1-10,13-20,24-29,31,42-48
+  h_313d0615ca5df6 21
+  s_15cd401f6a1cd1::t_3cb0dcded08112 30,32-34
+web/README.md
+  s_15cd401f6a1cd1::t_899da977ea6a1f 1,3,6,9
+  s_15cd401f6a1cd1::t_81649ed8f3335c 2,4-5,7-8
+web/src/components/chat/message.tsx
+  s_15cd401f6a1cd1::t_0195a6143bb9e0 1-4,6-72,80,82-83,91,93-104
+  s_15cd401f6a1cd1::t_98be3070f43349 5,73-79,81,84-90,92
+web/src/lib/conversation-store.ts
+  s_15cd401f6a1cd1::t_85bec3a94a202b 1-65
+web/src/app/icon.svg
+  s_15cd401f6a1cd1::t_60ca76069a0c16 1-15
+tests/test_api.py
+  s_15cd401f6a1cd1::t_42470c50d5671c 1-26,28,30-35,37-137
+  s_15cd401f6a1cd1::t_b0d0ef244c91c4 179-188
+  s_15cd401f6a1cd1::t_fdf058e0d43ef0 27,29,36,138-167
+  s_15cd401f6a1cd1::t_3cb0dcded08112 168-178
+web/src/components/ui/select.tsx
+  s_15cd401f6a1cd1::t_63e16406957251 1-200
+THIRD_PARTY_NOTICES.md
+  s_15cd401f6a1cd1::t_1dddc67e3d3376 1-40
+pytest.ini
+  s_15cd401f6a1cd1::t_42470c50d5671c 1-3
+web/next.config.ts
+  s_15cd401f6a1cd1::t_81649ed8f3335c 1-3,6-16
+  s_15cd401f6a1cd1::t_0aa69a7bd9dbc9 4-5
+web/package-lock.json
+  s_15cd401f6a1cd1::t_f94f2b8d47ba76 1-10611
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e22671ad4129689da668af33bf96d745bc8e4f02",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_15cd401f6a1cd1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c53f1fa4-82a9-4df2-a06b-c555aaa76882",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
