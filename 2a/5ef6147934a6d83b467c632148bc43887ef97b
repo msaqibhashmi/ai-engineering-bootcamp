@@ -1,0 +1,25 @@
+app/guard.py
+  s_c1da69cfb5f1e9::t_ef4be3cf0838ff 45-49
+  s_c1da69cfb5f1e9::t_6f011da8fa6b7a 8-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2a5ef6147934a6d83b467c632148bc43887ef97b",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_c1da69cfb5f1e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fa84123c-8a88-4de6-a1e3-6decef470164",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
