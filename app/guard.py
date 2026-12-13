@@ -5,7 +5,8 @@ import time
 from collections import deque
 from collections.abc import Callable
 
-from fastapi import HTTPException, Request
+from fastapi import Depends, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .settings import Settings
 
@@ -41,7 +42,11 @@ def build_access_guard(settings: Settings) -> Callable[[Request], None]:
     limiter = SlidingWindowLimiter(settings.rate_limit_per_minute)
     expected = f"Bearer {settings.access_token}".encode()
 
-    def guard(request: Request) -> None:
+    # Declares the bearer scheme in OpenAPI so Swagger UI shows an Authorize button. The check
+    # below still reads the raw header; this dependency only documents it.
+    bearer_scheme = HTTPBearer(auto_error=False)
+
+    def guard(request: Request, _docs: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> None:
         if settings.access_token:
             supplied = request.headers.get("authorization", "").encode()
             if not secrets.compare_digest(supplied, expected):
