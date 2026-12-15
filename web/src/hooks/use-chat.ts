@@ -7,11 +7,14 @@ export function useChat({
   model,
   effort,
   notebookId,
+  sources,
 }: {
   model: string | undefined;
   effort: EffortChoice;
   /** Set while a notebook is open: answers then come from that notebook's sources only. */
   notebookId?: string;
+  /** With a notebook: the file names to search. Left out, every source is searched. */
+  sources?: string[];
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState(false);
@@ -49,6 +52,7 @@ export function useChat({
             // Regular chats never use documents; notebook chats always do, scoped to the notebook.
             use_rag: notebookId !== undefined,
             notebook_id: notebookId,
+            sources,
             messages: history
               .filter((m) => m.content.trim() && !m.error)
               .map(({ role, content }) => ({ role, content })),
@@ -79,7 +83,7 @@ export function useChat({
         }
       }
     },
-    [commit, model, effort, notebookId],
+    [commit, model, effort, notebookId, sources],
   );
 
   const send = useCallback(

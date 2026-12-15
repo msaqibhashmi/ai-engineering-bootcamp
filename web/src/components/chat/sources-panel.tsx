@@ -1,15 +1,49 @@
 "use client";
 
-import { FileTextIcon, Loader2Icon, PanelRightCloseIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  ArrowUpDownIcon,
+  CheckIcon,
+  FileTextIcon,
+  GripVerticalIcon,
+  Loader2Icon,
+  PanelRightCloseIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TipButton } from "@/components/ui/tip-button";
 import type { useSourceUpload } from "@/hooks/use-source-upload";
 import { deleteRemote } from "@/lib/ingest";
 import { notebookStore } from "@/lib/notebook-store";
-import type { Notebook } from "@/lib/notebooks";
+import { type Notebook, type NotebookSource, isEnabled } from "@/lib/notebooks";
 import { cn } from "@/lib/utils";
 import { UploadStatusList } from "./source-parts";
+
+type SortKey = "recent" | "title" | "type" | "custom";
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "recent", label: "Recent" },
+  { key: "title", label: "Title" },
+  { key: "type", label: "Type" },
+  { key: "custom", label: "Custom order" },
+];
+
+const extension = (name: string) => name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+
+function sortSources(list: NotebookSource[], key: SortKey): NotebookSource[] {
+  const byTitle = (a: NotebookSource, b: NotebookSource) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  if (key === "recent") return [...list].sort((a, b) => b.addedAt - a.addedAt);
+  if (key === "title") return [...list].sort(byTitle);
+  if (key === "type") return [...list].sort((a, b) => extension(a.name).localeCompare(extension(b.name)) || byTitle(a, b));
+  return list;
+}
 
 /** Right-hand panel of an open notebook: its sources, with add and remove. */
 export function SourcesPanel({
@@ -28,7 +62,10 @@ export function SourcesPanel({
   onClose: () => void;
 }) {
   const { rows, busy, upload, clear } = uploads;
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortKey>("recent");
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [dragName, setDragName] = useState<string | null>(null);
+  const [overName, setOverName] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -40,17 +77,21 @@ export function SourcesPanel({
   }
 
   async function remove(name: string) {
-    setRemoving(name);
+    if (!window.confirm(`Delete ${name} from this notebook? This cannot be undone.`)) return;
+    setDeleting(name);
     setRemoveError(null);
     const ok = await deleteRemote(
       `/api/notebooks/${encodeURIComponent(notebook.id)}/sources?source=${encodeURIComponent(name)}`,
     );
     if (ok) notebookStore.removeSource(notebook.id, name);
     else setRemoveError(`Could not remove ${name}. Try again.`);
-    setRemoving(null);
+    setDeleting(null);
   }
 
   const count = notebook.sources.length;
+  const enabledCount = notebook.sources.filter(isEnabled).length;
+  const shown = sortSources(notebook.sources, sort);
+  const allNames = notebook.sources.map((s) => s.name);
 
   return (
     <>
@@ -65,6 +106,8 @@ export function SourcesPanel({
         aria-label="Sources"
         inert={!open && !mobileOpen}
         onDragOver={(e) => {
+          // Only files dragged in from outside; reordering a row is handled by the row.
+          if (!e.dataTransfer.types.includes("Files")) return;
           e.preventDefault();
           setDragging(true);
         }}
@@ -91,7 +134,7 @@ export function SourcesPanel({
         <div className="flex w-80 min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
             <h2 className="text-sm font-medium">
-              Sources <span className="text-muted-foreground">({count})</span>
+              Sources <span className="text-muted-foreground">({enabledCount}/{count} in use)</span>
             </h2>
             <TipButton label="Close sources" side="left" variant="ghost" size="icon" onClick={onClose}>
               <PanelRightCloseIcon />
@@ -127,34 +170,121 @@ export function SourcesPanel({
                 <p className="text-xs">Your sources will appear here.</p>
               </div>
             ) : (
-              <ul aria-label="Sources">
-                {notebook.sources.map((s) => (
-                  <li key={s.name} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted">
-                    <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{s.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {s.chunks} chunk{s.chunks === 1 ? "" : "s"}
-                      </p>
-                    </div>
-                    {removing === s.name ? (
-                      <Loader2Icon className="size-4 animate-spin" />
-                    ) : (
-                      <TipButton
-                        label={`Remove ${s.name}`}
-                        side="left"
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={busy || removing !== null}
-                        onClick={() => remove(s.name)}
-                        className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
-                      >
-                        <Trash2Icon />
-                      </TipButton>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <div className="flex items-center gap-2 px-2 py-1.5">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      aria-label={`Sort sources: ${SORTS.find((o) => o.key === sort)?.label}`}
+                      className="flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/10"
+                    >
+                      <ArrowUpDownIcon className="size-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" finalFocus={false}>
+                      {SORTS.map((o) => (
+                        <DropdownMenuItem key={o.key} onClick={() => setSort(o.key)}>
+                          <CheckIcon className={cn(sort !== o.key && "invisible")} /> {o.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                    Select all
+                    <input
+                      type="checkbox"
+                      aria-label="Select all sources"
+                      checked={enabledCount === count}
+                      ref={(el) => {
+                        if (el) el.indeterminate = enabledCount > 0 && enabledCount < count;
+                      }}
+                      onChange={() => notebookStore.setSourcesEnabled(notebook.id, allNames, enabledCount !== count)}
+                      className="size-4 cursor-pointer accent-foreground"
+                    />
+                  </label>
+                </div>
+                <ul aria-label="Sources">
+                  {shown.map((s, i) => (
+                    <li
+                      key={s.name}
+                      draggable={sort === "custom"}
+                      onDragStart={(e) => {
+                        if (sort !== "custom") return;
+                        setDragName(s.name);
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", s.name);
+                      }}
+                      onDragOver={(e) => {
+                        if (!dragName) return;
+                        e.preventDefault();
+                        setOverName(s.name);
+                      }}
+                      onDrop={(e) => {
+                        if (!dragName) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        notebookStore.moveSource(notebook.id, dragName, i);
+                        setDragName(null);
+                        setOverName(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragName(null);
+                        setOverName(null);
+                      }}
+                      className={cn(
+                        "group flex items-center gap-2 rounded-lg px-1 py-1.5 hover:bg-muted",
+                        dragName === s.name && "opacity-40",
+                        overName === s.name && dragName !== s.name && "bg-muted ring-1 ring-foreground/20",
+                      )}
+                    >
+                      {sort === "custom" && (
+                        <button
+                          type="button"
+                          aria-label={`Reorder ${s.name}: drag, or press up and down arrows`}
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                              e.preventDefault();
+                              notebookStore.moveSource(notebook.id, s.name, i + (e.key === "ArrowUp" ? -1 : 1));
+                            }
+                          }}
+                          className="flex size-5 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground transition-opacity duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+                        >
+                          <GripVerticalIcon className="size-4" />
+                        </button>
+                      )}
+                      <FileTextIcon className="ml-1 size-4 shrink-0 text-muted-foreground" />
+                      <div className="min-w-0 flex-1">
+                        <p className={cn("truncate text-sm font-medium", !isEnabled(s) && "text-muted-foreground")}>
+                          {s.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {s.chunks} chunk{s.chunks === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                      {deleting === s.name ? (
+                        <Loader2Icon className="size-4 animate-spin" />
+                      ) : (
+                        <TipButton
+                          label={`Delete ${s.name}`}
+                          side="left"
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={busy || deleting !== null}
+                          onClick={() => void remove(s.name)}
+                          className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+                        >
+                          <Trash2Icon />
+                        </TipButton>
+                      )}
+                      <input
+                        type="checkbox"
+                        aria-label={`Use ${s.name} when answering`}
+                        checked={isEnabled(s)}
+                        onChange={() => notebookStore.setSourcesEnabled(notebook.id, [s.name], !isEnabled(s))}
+                        className="mr-1 size-4 shrink-0 cursor-pointer accent-foreground"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
             {removeError && (
               <p role="alert" className="px-2 pt-1 text-xs text-destructive">

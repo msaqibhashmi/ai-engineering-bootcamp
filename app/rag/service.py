@@ -63,6 +63,7 @@ class Rag:
         top_k: int | None = None,
         score_threshold: float | None = None,
         notebook_id: str | None = None,
+        sources: list[str] | None = None,
     ) -> list[Hit]:
         threshold = self._settings.rag_score_threshold if score_threshold is None else score_threshold
         try:
@@ -73,6 +74,7 @@ class Rag:
                 top_k=top_k or self._settings.rag_top_k,
                 score_threshold=threshold,
                 notebook_id=notebook_id,
+                sources=sources,
             )
             logger.info(
                 "retrieval: scoped=%s hits=%d scores=%s",

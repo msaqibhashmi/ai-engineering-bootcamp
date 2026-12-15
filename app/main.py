@@ -130,7 +130,9 @@ def create_app(
                     query = await standalone_query(
                         app.state.gateway, rewrite_model, request.messages[:-1], question
                     )
-                hits = await app.state.rag.retrieve(query, notebook_id=request.notebook_id)
+                hits = await app.state.rag.retrieve(
+                    query, notebook_id=request.notebook_id, sources=request.sources
+                )
                 yield _sse(
                     "sources",
                     {
@@ -242,7 +244,7 @@ def create_app(
         rag = require_rag()
         try:
             hits = await rag.retrieve(
-                request.query, request.top_k, request.score_threshold, request.notebook_id
+                request.query, request.top_k, request.score_threshold, request.notebook_id, request.sources
             )
         except UpstreamError as exc:
             raise HTTPException(status_code=exc.status, detail=exc.public_message) from exc
