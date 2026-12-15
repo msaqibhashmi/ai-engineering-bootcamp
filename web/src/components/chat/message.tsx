@@ -4,7 +4,7 @@ import { AlertCircleIcon, CheckIcon, CopyIcon, RefreshCwIcon } from "lucide-reac
 import { useState } from "react";
 import { TipButton } from "@/components/ui/tip-button";
 import type { ChatMessage } from "@/lib/chat";
-import { SourceList, linkCitations } from "./citations";
+import { linkCitations } from "./citations";
 import { Markdown } from "./markdown";
 
 function Dots() {
@@ -66,7 +66,6 @@ export function Message({
         )
       )}
 
-      {sources && sources.length > 0 && !busy && <SourceList sources={sources} />}
 
       {message.error && (
         <div

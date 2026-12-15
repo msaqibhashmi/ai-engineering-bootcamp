@@ -1,6 +1,6 @@
 "use client";
 
-import { NotebookIcon, PanelLeftIcon, PlusIcon } from "lucide-react";
+import { NotebookIcon, PanelLeftIcon, PanelRightIcon, PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -14,16 +14,14 @@ import { BRAND } from "@/lib/brand";
 import { conversationStore } from "@/lib/conversation-store";
 import { deleteRemote } from "@/lib/ingest";
 import { notebookStore } from "@/lib/notebook-store";
-import { AttachMenu } from "./attach-menu";
 import { Composer } from "./composer";
 import { Message } from "./message";
-import { NotebookBar } from "./notebook-bar";
 import { NotebookDialog } from "./notebook-dialog";
 import { EffortPicker, ModelPicker } from "./pickers";
 import { SearchDialog } from "./search-dialog";
 import { Sidebar } from "./sidebar";
-import { SourcesDialog } from "./sources-dialog";
-import { UploadStatusList } from "./source-parts";
+import { RecentThreads } from "./recent-threads";
+import { SourcesPanel } from "./sources-panel";
 
 const SUGGESTIONS = [
   "Explain retrieval-augmented generation in simple terms",
@@ -45,21 +43,25 @@ export function Chat() {
   });
 
   const uploads = useSourceUpload(activeNotebookId);
+  // The open chat thread inside the open notebook; null shows the notebook home (recent chats).
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState(() => crypto.randomUUID());
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [newNotebookOpen, setNewNotebookOpen] = useState(false);
-  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
   // Save the conversation when a reply starts and when it finishes (not on every token).
   useEffect(() => {
-    if (activeNotebookId) notebookStore.setMessages(activeNotebookId, getMessages());
-    else conversationStore.upsert(activeId, getMessages());
-  }, [activeId, activeNotebookId, streaming, messages.length, getMessages]);
+    if (activeNotebookId) {
+      if (activeThreadId) notebookStore.setThread(activeNotebookId, activeThreadId, getMessages());
+    } else conversationStore.upsert(activeId, getMessages());
+  }, [activeId, activeNotebookId, activeThreadId, streaming, messages.length, getMessages]);
 
   // Cmd/Ctrl+K opens search from anywhere.
   useEffect(() => {
@@ -86,13 +88,16 @@ export function Chat() {
 
   function handleSend(text: string) {
     stickToBottom.current = true;
+    // Typing on the notebook home starts a new thread.
+    if (activeNotebookId && !activeThreadId) setActiveThreadId(crypto.randomUUID());
     send(text);
   }
 
   /** Save what's on screen, whether a chat or a notebook (including a partial reply). */
   function saveCurrent() {
-    if (activeNotebookId) notebookStore.setMessages(activeNotebookId, getMessages());
-    else conversationStore.upsert(activeId, getMessages());
+    if (activeNotebookId) {
+      if (activeThreadId) notebookStore.setThread(activeNotebookId, activeThreadId, getMessages());
+    } else conversationStore.upsert(activeId, getMessages());
   }
 
   /** Show another regular conversation. */
@@ -102,6 +107,7 @@ export function Chat() {
     stickToBottom.current = true;
     load(next);
     setActiveNotebookId(null);
+    setActiveThreadId(null);
     setActiveId(id);
     setMobileOpen(false);
   }
@@ -113,9 +119,19 @@ export function Chat() {
     saveCurrent();
     uploads.clear();
     stickToBottom.current = true;
-    load(target.messages);
+    // Always land on the notebook home: recent chats, from which one can be reopened.
+    load([]);
     setActiveNotebookId(id);
+    setActiveThreadId(null);
     setMobileOpen(false);
+  }
+
+  function openThread(threadId: string) {
+    const thread = notebook?.threads.find((t) => t.id === threadId);
+    if (!thread) return;
+    stickToBottom.current = true;
+    load(thread.messages);
+    setActiveThreadId(threadId);
   }
 
   function deleteNotebook(id: string) {
@@ -125,6 +141,7 @@ export function Chat() {
     if (id === activeNotebookId) {
       load([]);
       setActiveNotebookId(null);
+      setActiveThreadId(null);
       setActiveId(crypto.randomUUID());
     }
   }
@@ -173,7 +190,6 @@ export function Chat() {
           onCreated={openNotebook}
         />
       )}
-      {sourcesOpen && notebook && <SourcesDialog notebook={notebook} onOpenChange={setSourcesOpen} />}
       <Sidebar
         conversations={conversations}
         activeId={activeId}
@@ -193,15 +209,25 @@ export function Chat() {
         onClose={toggleSidebar}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 items-center gap-2 px-3 md:hidden">
           <TipButton label="Open sidebar" side="right" variant="ghost" size="icon" onClick={toggleSidebar}>
             <PanelLeftIcon />
           </TipButton>
-          <span className="truncate text-sm font-medium">{title ?? BRAND.name}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{title ?? BRAND.name}</span>
+          {notebook && (
+            <TipButton label="Show sources" side="left" variant="ghost" size="icon" onClick={() => setMobilePanelOpen(true)}>
+              <PanelRightIcon />
+            </TipButton>
+          )}
         </header>
-
-        {notebook && <NotebookBar notebook={notebook} onSources={() => setSourcesOpen(true)} />}
+        {notebook && !panelOpen && (
+          <div className="absolute top-3 right-3 z-20 hidden lg:block">
+            <TipButton label="Show sources" side="left" variant="ghost" size="icon" onClick={() => setPanelOpen(true)}>
+              <PanelRightIcon />
+            </TipButton>
+          </div>
+        )}
 
         <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
           <div
@@ -216,11 +242,25 @@ export function Chat() {
                   <p className="text-muted-foreground">
                     {notebook.sources.length === 0
                       ? "Add sources, then ask questions about them."
-                      : `Ask a question about your ${notebook.sources.length} source${notebook.sources.length === 1 ? "" : "s"}.`}
+                      : `Ask a question about your ${notebook.sources.length} source${notebook.sources.length === 1 ? "" : "s"}, or reopen a recent chat.`}
                   </p>
                 </div>
+                {notebook.threads.length > 0 && (
+                  <RecentThreads
+                    threads={notebook.threads}
+                    onOpen={openThread}
+                    onRename={(threadId, title) => notebookStore.renameThread(notebook.id, threadId, title)}
+                    onDelete={(threadId) => notebookStore.removeThread(notebook.id, threadId)}
+                  />
+                )}
                 {notebook.sources.length === 0 && (
-                  <Button onClick={() => setSourcesOpen(true)} className="cursor-pointer">
+                  <Button
+                    onClick={() => {
+                      setPanelOpen(true);
+                      setMobilePanelOpen(true);
+                    }}
+                    className="cursor-pointer"
+                  >
                     <PlusIcon /> Add sources
                   </Button>
                 )}
@@ -259,29 +299,12 @@ export function Chat() {
           </div>
         </div>
 
+        {!(notebook && notebook.sources.length === 0) && (
         <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-          {notebook && uploads.rows.length > 0 && (
-            <div className="mb-2 rounded-xl border bg-muted/30 px-3 py-2 text-sm">
-              <UploadStatusList rows={uploads.rows} />
-              {!uploads.busy && (
-                <button
-                  type="button"
-                  onClick={uploads.clear}
-                  className="mt-1 cursor-pointer text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
-                >
-                  Dismiss
-                </button>
-              )}
-            </div>
-          )}
           <Composer
-            leading={
-              notebook && <AttachMenu disabled={uploads.busy} onFiles={(files) => void uploads.upload(files)} />
-            }
             streaming={streaming}
             focusKey={activeNotebookId ?? activeId}
-            disabled={notebook !== undefined && notebook.sources.length === 0}
-            placeholder={notebook ? (notebook.sources.length === 0 ? "Add sources to start asking" : `Ask “${notebook.title}”…`) : undefined}
+            placeholder={notebook ? `Ask “${notebook.title}”…` : undefined}
             onSend={handleSend}
             onStop={stop}
           />
@@ -305,7 +328,20 @@ export function Chat() {
             </div>
           </div>
         </div>
+        )}
       </div>
+      {notebook && (
+        <SourcesPanel
+          notebook={notebook}
+          uploads={uploads}
+          open={panelOpen}
+          mobileOpen={mobilePanelOpen}
+          onClose={() => {
+            setPanelOpen(false);
+            setMobilePanelOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

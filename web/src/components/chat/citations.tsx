@@ -28,7 +28,7 @@ function snippet(text: string, max = 240): string {
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 }
 
-/** The inline [n] marker: hover or focus shows where the passage came from. */
+/** The inline citation: shows the source file; hover or focus shows the passage it came from. */
 export function CitationChip({ source }: { source: Source }) {
   return (
     <Tooltip>
@@ -36,50 +36,18 @@ export function CitationChip({ source }: { source: Source }) {
         render={
           <button
             type="button"
-            aria-label={`Source ${source.n}: ${source.source}`}
-            className="mx-0.5 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-full bg-muted px-1.5 align-baseline text-[11px] font-medium text-muted-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 hover:text-foreground"
+            aria-label={`Source: ${source.source}`}
+            className="mx-0.5 inline-flex h-5 max-w-40 cursor-pointer items-center gap-1 rounded-full bg-muted px-2 align-baseline text-[11px] font-medium text-muted-foreground transition-colors duration-200 ease-out hover:bg-foreground/10 hover:text-foreground"
           />
         }
       >
-        {source.n}
+        <FileTextIcon className="size-3 shrink-0" />
+        <span className="truncate">{source.source}</span>
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-xs text-left">
         <p className="font-medium">{source.source}</p>
         <p className="mt-1 opacity-80">{snippet(source.text)}</p>
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/** Collapsible list of the passages an answer was grounded in. */
-export function SourceList({ sources }: { sources: Source[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <details className="group rounded-lg border bg-muted/30 text-sm">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-muted-foreground transition-colors duration-200 hover:text-foreground">
-        <FileTextIcon className="size-4" />
-        <span>
-          {sources.length} source{sources.length === 1 ? "" : "s"}
-        </span>
-        <span className="ml-auto text-xs group-open:hidden">Show</span>
-        <span className="ml-auto hidden text-xs group-open:inline">Hide</span>
-      </summary>
-      <ol className="flex flex-col gap-3 border-t px-3 py-3">
-        {sources.map((s) => (
-          <li key={s.n} className="flex gap-2">
-            <span className="mt-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">
-              {s.n}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">{s.source}</span> · chunk {s.chunk_index + 1} ·
-                score {s.score.toFixed(2)}
-              </p>
-              <p className="mt-1 whitespace-pre-wrap break-words">{s.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </details>
   );
 }

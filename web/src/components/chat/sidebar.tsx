@@ -26,7 +26,7 @@ import type { Notebook } from "@/lib/notebooks";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
-function NavRow({
+export function NavRow({
   title,
   kind,
   icon,
@@ -266,7 +266,7 @@ export function Sidebar({
             <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">Notebooks</h2>
             {notebooks.length === 0 ? (
               <p className="px-3 py-1.5 text-xs text-muted-foreground">
-                Notebooks answer from the files you add.
+                Your notebooks will appear here.
               </p>
             ) : (
               <ul>
@@ -286,16 +286,15 @@ export function Sidebar({
             )}
           </div>
 
-          {groups.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Your chats will appear here.
-            </p>
-          ) : (
-            groups.map((group) => (
-              <div key={group.label} className="mb-3">
-                <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</h2>
-                <ul>
-                  {group.items.map((c) => (
+          <div className="mb-3">
+            <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">Chats</h2>
+            {groups.length === 0 ? (
+              <p className="px-3 py-1.5 text-xs text-muted-foreground">Your chats will appear here.</p>
+            ) : (
+              <ul>
+                {groups
+                  .flatMap((group) => group.items)
+                  .map((c) => (
                     <NavRow
                       key={c.id}
                       title={c.title}
@@ -306,10 +305,9 @@ export function Sidebar({
                       onDelete={() => onDelete(c.id)}
                     />
                   ))}
-                </ul>
-              </div>
-            ))
-          )}
+              </ul>
+            )}
+          </div>
         </nav>
 
         <div className="flex items-center justify-between border-t px-3 py-2">
