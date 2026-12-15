@@ -2,6 +2,7 @@
 // Chunks live in the API's vector store; this keeps the notebook's name, source list and chat.
 
 import type { ChatMessage } from "@/lib/chat";
+import { titleFrom } from "@/lib/conversations";
 import {
   NOTEBOOKS_STORAGE_KEY,
   type Notebook,
@@ -62,7 +63,7 @@ export const notebookStore = {
       createdAt: now,
       updatedAt: now,
       sources: [],
-      messages: [],
+      threads: [],
     };
     commit([notebook, ...read()]);
     return notebook;
@@ -78,11 +79,37 @@ export const notebookStore = {
     commit(read().filter((n) => n.id !== id));
   },
 
-  /** Save the chat. A no-op when nothing changed or the notebook no longer exists. */
-  setMessages(id: string, messages: ChatMessage[]) {
+  /** Save a chat thread (created on first save). A no-op when nothing changed or it is empty. */
+  setThread(id: string, threadId: string, messages: ChatMessage[]) {
     const existing = read().find((n) => n.id === id);
-    if (!existing || JSON.stringify(existing.messages) === JSON.stringify(messages)) return;
-    update(id, (n) => ({ ...n, messages, updatedAt: Date.now() }));
+    if (!existing || messages.length === 0) return;
+    const thread = existing.threads.find((t) => t.id === threadId);
+    if (thread && JSON.stringify(thread.messages) === JSON.stringify(messages)) return;
+    const now = Date.now();
+    update(id, (n) => {
+      const saved = {
+        id: threadId,
+        title: titleFrom(messages),
+        createdAt: thread?.createdAt ?? now,
+        updatedAt: now,
+        messages,
+      };
+      const rest = n.threads.filter((t) => t.id !== threadId);
+      return { ...n, threads: [saved, ...rest], updatedAt: now };
+    });
+  },
+
+  renameThread(id: string, threadId: string, title: string) {
+    const next = cleanTitle(title);
+    if (!next) return;
+    update(id, (n) => ({
+      ...n,
+      threads: n.threads.map((t) => (t.id === threadId && t.title !== next ? { ...t, title: next } : t)),
+    }));
+  },
+
+  removeThread(id: string, threadId: string) {
+    update(id, (n) => ({ ...n, threads: n.threads.filter((t) => t.id !== threadId) }));
   },
 
   /** Add a source, or replace the one with the same file name. */

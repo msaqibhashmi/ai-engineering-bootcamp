@@ -1,5 +1,6 @@
 """Thin wrapper around the Google Gen AI SDK, so the rest of the app never imports it."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator, Sequence
 
@@ -12,6 +13,9 @@ from ..rag.embeddings import Kind, batched
 from ..schemas import ChatTurn
 
 logger = logging.getLogger("sagewing.providers.gemini")
+
+# Seconds to wait before each retry of a rate-limited embedding request (the last is unused).
+EMBED_RETRY_DELAYS = (2, 5, 10, 20)
 
 
 def _contents(turns: Sequence[ChatTurn]) -> list[types.Content]:
@@ -99,17 +103,31 @@ class GeminiEmbedder:
         vectors: list[list[float]] = []
         try:
             for batch in batched(texts):
-                response = await self._client.aio.models.embed_content(
+                response = await self._embed_batch(batch, task)
+                vectors.extend(_normalized(e.values or []) for e in response.embeddings or [])
+        except genai_errors.APIError as exc:
+            raise _translate(exc) from exc
+        return vectors
+
+    async def _embed_batch(self, batch: Sequence[str], task: str) -> types.EmbedContentResponse:
+        """One embedding request, retried with backoff while the provider answers 429 (quota is
+        per minute, so a short wait usually clears it)."""
+
+        for attempt, delay in enumerate(EMBED_RETRY_DELAYS):
+            try:
+                return await self._client.aio.models.embed_content(
                     model=self.model,
                     contents=list(batch),
                     config=types.EmbedContentConfig(
                         task_type=task, output_dimensionality=self.dimensions
                     ),
                 )
-                vectors.extend(_normalized(e.values or []) for e in response.embeddings or [])
-        except genai_errors.APIError as exc:
-            raise _translate(exc) from exc
-        return vectors
+            except genai_errors.APIError as exc:
+                if exc.code != 429 or attempt == len(EMBED_RETRY_DELAYS) - 1:
+                    raise
+                logger.warning("Gemini embeddings rate limited; retrying in %ss", delay)
+                await asyncio.sleep(delay)
+        raise AssertionError("unreachable")
 
     async def aclose(self) -> None:
         self._client.close()
