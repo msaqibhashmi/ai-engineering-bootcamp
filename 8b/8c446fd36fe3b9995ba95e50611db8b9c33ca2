@@ -1,0 +1,49 @@
+web/src/components/chat/sources-panel.tsx
+  s_664887a78bd715::t_380267da99c74a 3-12,15-20,25,29-47,65-66,80-81,88,92-94,137,175-178,180-202,205,208,210,238-253,255-257,262-283
+  s_664887a78bd715::t_4063edae106ce9 67-68,109-110,173-174,179,203-204,206-207,209,211-237,254,258-261,284-287
+app/main.py
+  s_664887a78bd715::t_684203cd505ba6 133-135,247
+tests/test_api.py
+  s_664887a78bd715::t_a45e5a4e742233 464-471,473-481
+  s_664887a78bd715::t_4f25d22376dc8f 472
+web/src/lib/notebooks.ts
+  s_664887a78bd715::t_ab637713d5732f 4-7
+web/src/lib/notebook-store.ts
+  s_664887a78bd715::t_ab637713d5732f 129-136
+  s_664887a78bd715::t_7ba9efb6e69d21 10,120-121
+  s_664887a78bd715::t_4063edae106ce9 137-149
+app/rag/store.py
+  s_664887a78bd715::t_684203cd505ba6 38,40,142,144-148,154
+web/src/components/chat/sidebar.tsx
+  s_664887a78bd715::t_7e2a4f9ddcf149 4,11,109-113,115-117,120-128,171-172,213-218,258-265,270-298,303-304
+app/rag/retrieval.py
+  s_664887a78bd715::t_684203cd505ba6 15,19-20,22,26
+web/src/components/chat/chat.tsx
+  s_664887a78bd715::t_6a6bc485dc1940 19,253
+  s_664887a78bd715::t_ab637713d5732f 4,17,40-44,49,319-326
+  s_664887a78bd715::t_7ba9efb6e69d21 135-146,213
+app/rag/service.py
+  s_664887a78bd715::t_684203cd505ba6 66,77
+app/schemas.py
+  s_664887a78bd715::t_684203cd505ba6 15-16,33,84
+web/src/hooks/use-chat.ts
+  s_664887a78bd715::t_ab637713d5732f 10,16-17,55,86
+web/src/components/chat/editable-title.tsx
+  s_664887a78bd715::t_6a6bc485dc1940 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8b8c446fd36fe3b9995ba95e50611db8b9c33ca2",
+  "prompts": {},
+  "sessions": {
+    "s_664887a78bd715": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b766544a-6098-4cf0-98b6-83a743ea2a98",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
