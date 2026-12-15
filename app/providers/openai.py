@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Sequence
 import openai
 
 from ..gateway import DEFAULT_SYSTEM_PROMPT, Completion, Delta, Finished, UpstreamError
+from ..rag.embeddings import Kind, batched
 from ..schemas import ChatTurn
 
 logger = logging.getLogger("sagewing.providers.openai")
@@ -77,6 +78,29 @@ class OpenAIGateway:
         if not text:
             raise UpstreamError(502, "Model returned no content")
         return Completion(text, _usage(response.usage))
+
+    async def aclose(self) -> None:
+        await self._client.close()
+
+
+class OpenAIEmbedder:
+    def __init__(self, api_key: str, model: str, dimensions: int):
+        self._client = openai.AsyncOpenAI(api_key=api_key)
+        self.model = model
+        self.dimensions = dimensions
+
+    async def embed(self, texts: Sequence[str], kind: Kind) -> list[list[float]]:
+        # OpenAI embeddings do not distinguish documents from queries, so `kind` is unused.
+        vectors: list[list[float]] = []
+        try:
+            for batch in batched(texts):
+                response = await self._client.embeddings.create(
+                    model=self.model, input=list(batch), dimensions=self.dimensions
+                )
+                vectors.extend(item.embedding for item in sorted(response.data, key=lambda d: d.index))
+        except openai.APIError as exc:
+            raise _translate(exc) from exc
+        return vectors
 
     async def aclose(self) -> None:
         await self._client.close()

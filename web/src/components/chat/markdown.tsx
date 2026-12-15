@@ -7,6 +7,8 @@ import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
+import type { Source } from "@/lib/chat";
+import { CITE_PREFIX, CitationChip } from "./citations";
 
 function CodeBlock({ children }: { children: ReactNode }) {
   const preRef = useRef<HTMLPreElement>(null);
@@ -39,7 +41,7 @@ function CodeBlock({ children }: { children: ReactNode }) {
   );
 }
 
-export function Markdown({ children }: { children: string }) {
+export function Markdown({ children, sources }: { children: string; sources?: Source[] }) {
   return (
     <div className="prose prose-neutral dark:prose-invert max-w-none prose-p:leading-7 prose-pre:p-0 prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-normal">
       <ReactMarkdown
@@ -47,11 +49,17 @@ export function Markdown({ children }: { children: string }) {
         rehypePlugins={[rehypeHighlight]}
         components={{
           pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-          a: ({ children, ...props }) => (
-            <a {...props} target="_blank" rel="noopener noreferrer">
-              {children}
-            </a>
-          ),
+          a: ({ children, href, ...props }) => {
+            const cited = href?.startsWith(CITE_PREFIX)
+              ? sources?.find((s) => s.n === Number(href.slice(CITE_PREFIX.length)))
+              : undefined;
+            if (cited) return <CitationChip source={cited} />;
+            return (
+              <a {...props} href={href} target="_blank" rel="noopener noreferrer">
+                {children}
+              </a>
+            );
+          },
         }}
       >
         {children}

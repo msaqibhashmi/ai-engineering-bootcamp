@@ -24,6 +24,9 @@ the three notes at the end.
 | google-genai | Apache-2.0 |
 | openai (Python SDK) | Apache-2.0 |
 | anthropic (Python SDK) | MIT |
+| qdrant-client | Apache-2.0 |
+| langchain-text-splitters (and its dependency langchain-core) | MIT |
+| Qdrant server (separate container image, `qdrant/qdrant`) | Apache-2.0 |
 | [Geist](https://vercel.com/font) font (loaded via `next/font`) | SIL Open Font License 1.1 |
 
 ## Notes

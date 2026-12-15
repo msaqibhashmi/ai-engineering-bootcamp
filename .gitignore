@@ -1,12 +1,42 @@
+# Secrets and local config (never commit)
 .env
+.env.*
+!.env.example
+.api_token
+*.pem
+
+# Python
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editors
 .DS_Store
+.idea/
+.vscode/
+
+# Claude Code local settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
 
 # ngrok
 ngrok
 ngrok.log
 ngrok.yml
 .ngrok/
-.api_token
-.pytest_cache/
+
+# Local Qdrant data (the compose stack uses a named volume)
+qdrant_storage/
+qdrant_data/
+
+# RAG eval: derived or regenerable files (corpus and RESULTS.md stay tracked)
+docs/rag-eval/.embedding-cache.json
+docs/rag-eval/*.tmp
+docs/rag-eval/answers*.md
+docs/rag-eval/*.json

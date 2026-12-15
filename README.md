@@ -4,7 +4,6 @@
 
 # Sagewing
 
-**One open-source chat app for Gemini, OpenAI and Claude.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3A6B4C?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12-3A6B4C?style=flat-square&logo=python&logoColor=white)](Dockerfile)

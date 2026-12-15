@@ -40,6 +40,35 @@ CATALOG: dict[str, ModelSpec] = {
 }
 
 
+@dataclass(frozen=True)
+class EmbeddingSpec:
+    id: str
+    provider: str  # "gemini" or "openai" (Anthropic has no embeddings API)
+    dimensions: int  # vector size we request and store
+    per_million: float  # USD per 1M input tokens
+
+
+# Embedding models for RAG, in order of preference when none is configured. The prices are
+# estimates (see the note above); verify them on each provider's pricing page before relying on them.
+# Changing the model or its dimensions requires re-ingesting: vectors from different models are
+# not comparable, and a Qdrant collection has a fixed vector size.
+EMBEDDING_CATALOG: dict[str, EmbeddingSpec] = {
+    spec.id: spec
+    for spec in (
+        EmbeddingSpec("gemini-embedding-001", "gemini", 768, 0.15),
+        EmbeddingSpec("text-embedding-3-small", "openai", 1536, 0.02),
+    )
+}
+
+
+def default_embedding_model(providers: set[str] | frozenset[str], configured: str = "") -> str | None:
+    """The configured embedding model, else the first catalog model whose provider has a key."""
+
+    if configured:
+        return configured if EMBEDDING_CATALOG.get(configured, None) else None
+    return next((s.id for s in EMBEDDING_CATALOG.values() if s.provider in providers), None)
+
+
 def provider_for(model: str) -> str | None:
     """Catalog provider, or one inferred from the id prefix for custom models."""
 

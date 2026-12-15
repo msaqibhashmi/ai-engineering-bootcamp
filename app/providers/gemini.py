@@ -8,6 +8,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 
 from ..gateway import DEFAULT_SYSTEM_PROMPT, Completion, Delta, Finished, UpstreamError
+from ..rag.embeddings import Kind, batched
 from ..schemas import ChatTurn
 
 logger = logging.getLogger("sagewing.providers.gemini")
@@ -85,3 +86,38 @@ class GeminiGateway:
 
     async def aclose(self) -> None:
         self._client.close()
+
+
+class GeminiEmbedder:
+    def __init__(self, api_key: str, model: str, dimensions: int):
+        self._client = genai.Client(api_key=api_key)
+        self.model = model
+        self.dimensions = dimensions
+
+    async def embed(self, texts: Sequence[str], kind: Kind) -> list[list[float]]:
+        task = "RETRIEVAL_DOCUMENT" if kind == "document" else "RETRIEVAL_QUERY"
+        vectors: list[list[float]] = []
+        try:
+            for batch in batched(texts):
+                response = await self._client.aio.models.embed_content(
+                    model=self.model,
+                    contents=list(batch),
+                    config=types.EmbedContentConfig(
+                        task_type=task, output_dimensionality=self.dimensions
+                    ),
+                )
+                vectors.extend(_normalized(e.values or []) for e in response.embeddings or [])
+        except genai_errors.APIError as exc:
+            raise _translate(exc) from exc
+        return vectors
+
+    async def aclose(self) -> None:
+        self._client.close()
+
+
+def _normalized(vector: list[float]) -> list[float]:
+    """Truncated (reduced-dimension) Gemini embeddings are not unit length; cosine needs no
+    normalizing, but keeping vectors unit length makes scores comparable across settings."""
+
+    norm = sum(v * v for v in vector) ** 0.5
+    return [v / norm for v in vector] if norm else vector
