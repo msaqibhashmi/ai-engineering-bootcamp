@@ -1,0 +1,53 @@
+app/providers/gemini.py
+  s_664887a78bd715::t_d47abe0af183b2 3,17-18
+  s_664887a78bd715::t_457635a2e4dfc4 106-118,125-130
+  s_664887a78bd715::t_0cd9bb2c2f7afd 19
+web/src/components/chat/sidebar.tsx
+  s_664887a78bd715::t_d51730eff6182e 294-297,308
+  s_664887a78bd715::t_d33ba8b410901f 29
+  s_664887a78bd715::t_e8457bea3fde41 269,289-293,309-310
+web/src/components/chat/chat.tsx
+  s_664887a78bd715::t_ef5ae69156405c 23,46-47,61-64,91-92,98-100,110,122-123,125,129-136,144,245,248-251,253-255
+  s_664887a78bd715::t_e3fbfffe6a23ee 3,24,53-54,212,217-222,224-230,257-263,333-344
+  s_664887a78bd715::t_ad3590e73949fa 302,307,331
+  s_664887a78bd715::t_d33ba8b410901f 252
+web/src/lib/notebooks.ts
+  s_664887a78bd715::t_ef5ae69156405c 2,6-15,22,31,37-52
+  s_664887a78bd715::t_9a2468e859e413 53-54
+web/src/components/chat/recent-threads.tsx
+  s_664887a78bd715::t_ef5ae69156405c 1-2,4,6-10,12-15,17-24,35-39
+  s_664887a78bd715::t_d33ba8b410901f 3,5,11,16,25-34
+web/src/components/chat/message.tsx
+  s_664887a78bd715::t_3b48ed496dad9f 7
+web/src/lib/notebook-store.ts
+  s_664887a78bd715::t_ef5ae69156405c 5,66,82-83,85-101,111-112
+  s_664887a78bd715::t_d33ba8b410901f 102-110
+web/src/components/chat/citations.tsx
+  s_664887a78bd715::t_3b48ed496dad9f 31,39-40,44-45
+web/src/components/chat/sources-panel.tsx
+  s_664887a78bd715::t_e3fbfffe6a23ee 1-2,4,6-32,34-66,79-80,82-85,91-109,114,121-124,129-184
+  s_664887a78bd715::t_c9bcd077f9a776 81
+  s_664887a78bd715::t_ad3590e73949fa 3,33,111
+  s_664887a78bd715::t_480b3170965065 5,67-78,86-90,110,112-113,115-120,125-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "946842e945ccae87de4185f03f99f6121b3e120b",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_664887a78bd715": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b766544a-6098-4cf0-98b6-83a743ea2a98",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
