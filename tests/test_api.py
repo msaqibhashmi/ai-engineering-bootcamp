@@ -461,6 +461,24 @@ def test_notebook_chat_only_retrieves_from_its_own_notebook():
     assert "Beta notebook" not in gateway.seen_system
 
 
+def test_retrieval_can_be_limited_to_chosen_sources():
+    second = {**ALPHA, "source": "second.md", "text": "Second file about espresso rate limits."}
+    with make_client(rag=make_rag()) as client:
+        ingest_into(client, NB_A, ALPHA)
+        ingest_into(client, NB_A, second)
+
+        def hits(sources):
+            body = {"query": "espresso rate limits", "notebook_id": NB_A, "sources": sources}
+            return client.post("/retrieve", json=body, headers=AUTH).json()["hits"]
+
+        only_second = hits(["second.md"])
+        nothing = hits([])
+        both = hits([ALPHA["source"], "second.md"])
+    assert only_second and {h["source"] for h in only_second} == {"second.md"}
+    assert nothing == []
+    assert {h["source"] for h in both} == {ALPHA["source"], "second.md"}
+
+
 def test_reingesting_in_a_notebook_replaces_only_that_notebooks_copy():
     with make_client(rag=make_rag()) as client:
         ingest_into(client, NB_A, ALPHA)

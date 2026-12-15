@@ -1,7 +1,10 @@
 import type { ChatMessage } from "@/lib/chat";
 import { titleFrom } from "@/lib/conversations";
 
-export type NotebookSource = { name: string; chunks: number; addedAt: number };
+/** `enabled: false` keeps a source in the notebook but out of searches; absent means enabled. */
+export type NotebookSource = { name: string; chunks: number; addedAt: number; enabled?: boolean };
+
+export const isEnabled = (source: NotebookSource): boolean => source.enabled !== false;
 
 /** One chat inside a notebook. */
 export type NotebookThread = {

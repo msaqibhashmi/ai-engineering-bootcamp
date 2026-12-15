@@ -7,6 +7,7 @@ import {
   NOTEBOOKS_STORAGE_KEY,
   type Notebook,
   type NotebookSource,
+  defaultTitle,
   loadNotebooks,
   saveNotebooks,
 } from "@/lib/notebooks";
@@ -116,11 +117,34 @@ export const notebookStore = {
   addSource(id: string, source: Omit<NotebookSource, "addedAt">) {
     update(id, (n) => ({
       ...n,
+      // A notebook still named by default takes its first file's name.
+      title: n.sources.length === 0 && n.title === defaultTitle([]) ? defaultTitle([source.name]) : n.title,
       sources: [
         ...n.sources.filter((s) => s.name !== source.name),
         { ...source, addedAt: Date.now() },
       ],
     }));
+  },
+
+  /** Include or leave out sources when the notebook is searched. */
+  setSourcesEnabled(id: string, names: string[], enabled: boolean) {
+    update(id, (n) => ({
+      ...n,
+      sources: n.sources.map((s) => (names.includes(s.name) ? { ...s, enabled } : s)),
+    }));
+  },
+
+  /** Move the source called `name` to position `to` (0-based). */
+  moveSource(id: string, name: string, to: number) {
+    update(id, (n) => {
+      const from = n.sources.findIndex((s) => s.name === name);
+      const target = Math.max(0, Math.min(to, n.sources.length - 1));
+      if (from < 0 || from === target) return n;
+      const sources = [...n.sources];
+      const [moved] = sources.splice(from, 1);
+      sources.splice(target, 0, moved);
+      return { ...n, sources };
+    });
   },
 
   removeSource(id: string, name: string) {

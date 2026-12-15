@@ -1,7 +1,7 @@
 "use client";
 
 import { NotebookIcon, PanelLeftIcon, PanelRightIcon, PlusIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { TipButton } from "@/components/ui/tip-button";
@@ -14,9 +14,10 @@ import { BRAND } from "@/lib/brand";
 import { conversationStore } from "@/lib/conversation-store";
 import { deleteRemote } from "@/lib/ingest";
 import { notebookStore } from "@/lib/notebook-store";
+import { isEnabled } from "@/lib/notebooks";
 import { Composer } from "./composer";
+import { EditableTitle } from "./editable-title";
 import { Message } from "./message";
-import { NotebookDialog } from "./notebook-dialog";
 import { EffortPicker, ModelPicker } from "./pickers";
 import { SearchDialog } from "./search-dialog";
 import { Sidebar } from "./sidebar";
@@ -36,10 +37,16 @@ export function Chat() {
   const notebooks = useNotebooks();
   // The open notebook, if any. Chats inside it always use RAG on its sources; regular chats never do.
   const [activeNotebookId, setActiveNotebookId] = useState<string | null>(null);
+  // Only the ticked sources of the open notebook are searched.
+  const activeSources = useMemo(
+    () => notebooks.find((n) => n.id === activeNotebookId)?.sources.filter(isEnabled).map((s) => s.name),
+    [notebooks, activeNotebookId],
+  );
   const { messages, streaming, send, regenerate, stop, load, getMessages } = useChat({
     model: settings.model,
     effort: settings.effort,
     notebookId: activeNotebookId ?? undefined,
+    sources: activeSources,
   });
 
   const uploads = useSourceUpload(activeNotebookId);
@@ -49,7 +56,6 @@ export function Chat() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [newNotebookOpen, setNewNotebookOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
@@ -126,6 +132,18 @@ export function Chat() {
     setMobileOpen(false);
   }
 
+  /** Like a new chat: an empty notebook opens at once, ready for sources. */
+  function newNotebook() {
+    setPanelOpen(true);
+    setMobilePanelOpen(true);
+    // Already on an empty notebook: reuse it instead of piling up blank ones.
+    if (notebook && notebook.sources.length === 0 && notebook.threads.length === 0) {
+      setMobileOpen(false);
+      return;
+    }
+    openNotebook(notebookStore.create("").id);
+  }
+
   function openThread(threadId: string) {
     const thread = notebook?.threads.find((t) => t.id === threadId);
     if (!thread) return;
@@ -184,12 +202,6 @@ export function Chat() {
         conversations={conversations}
         onSelect={selectChat}
       />
-      {newNotebookOpen && (
-        <NotebookDialog
-          onOpenChange={setNewNotebookOpen}
-          onCreated={openNotebook}
-        />
-      )}
       <Sidebar
         conversations={conversations}
         activeId={activeId}
@@ -198,7 +210,7 @@ export function Chat() {
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onNewChat={newChat}
-        onNewNotebook={() => setNewNotebookOpen(true)}
+        onNewNotebook={newNotebook}
         onSearch={() => setSearchOpen(true)}
         onSelect={selectChat}
         onRename={conversationStore.rename}
@@ -238,7 +250,7 @@ export function Chat() {
               <div className="my-auto flex flex-col items-center gap-4 text-center">
                 <NotebookIcon className="size-12 text-muted-foreground" />
                 <div className="flex flex-col gap-1">
-                  <h2 className="text-2xl font-semibold tracking-tight">{notebook.title}</h2>
+                  <EditableTitle title={notebook.title} onRename={(title) => notebookStore.rename(notebook.id, title)} />
                   <p className="text-muted-foreground">
                     {notebook.sources.length === 0
                       ? "Add sources, then ask questions about them."
@@ -304,7 +316,14 @@ export function Chat() {
           <Composer
             streaming={streaming}
             focusKey={activeNotebookId ?? activeId}
-            placeholder={notebook ? `Ask “${notebook.title}”…` : undefined}
+            disabled={notebook !== undefined && activeSources?.length === 0}
+            placeholder={
+              notebook
+                ? activeSources?.length === 0
+                  ? "Select at least one source to ask"
+                  : `Ask “${notebook.title}”…`
+                : undefined
+            }
             onSend={handleSend}
             onStop={stop}
           />

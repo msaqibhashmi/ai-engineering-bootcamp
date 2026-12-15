@@ -35,8 +35,9 @@ class VectorStore(Protocol):
         top_k: int,
         score_threshold: float | None = None,
         notebook_id: str | None = None,
+        sources: list[str] | None = None,
     ) -> list[Hit]:
-        """Closest chunks; only from `notebook_id` when given."""
+        """Closest chunks; only from `notebook_id` and, when given, only from these `sources`."""
         ...
 
     async def delete(self, notebook_id: str, source: str | None = None) -> None:
@@ -138,13 +139,19 @@ class QdrantStore:
         top_k: int,
         score_threshold: float | None = None,
         notebook_id: str | None = None,
+        sources: list[str] | None = None,
     ) -> list[Hit]:
+        conditions: list[models.Condition] = []
+        if notebook_id:
+            conditions.append(models.FieldCondition(key="notebook_id", match=models.MatchValue(value=notebook_id)))
+        if sources is not None:
+            conditions.append(models.FieldCondition(key="source", match=models.MatchAny(any=sources)))
         response = await self._client.query_points(
             self._collection,
             query=vector,
             limit=top_k,
             score_threshold=score_threshold,
-            query_filter=_match(notebook_id=notebook_id) if notebook_id else None,
+            query_filter=models.Filter(must=conditions) if conditions else None,
             with_payload=True,
         )
         return [
