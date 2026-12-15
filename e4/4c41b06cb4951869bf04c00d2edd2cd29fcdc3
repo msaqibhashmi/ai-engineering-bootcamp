@@ -1,0 +1,203 @@
+app/schemas.py
+  s_ac35e50c633cd5::t_2028a8d1320cf9 29,48-53,55-58,60-79,85-96
+  s_ac35e50c633cd5::t_7805ebc388a390 54
+  s_ac35e50c633cd5::t_b84305ea0a8df7 3,30,59,80-84
+  s_ac35e50c633cd5::t_0632fd6a857593 12-14
+  s_ac35e50c633cd5::t_86264bfd2fb635 97-98
+.gitignore
+  s_ac35e50c633cd5::t_c5006493907ef6 1,3-8,10,12-19,21-26,33-36,38,42
+  s_ac35e50c633cd5::t_b178a856b199d7 37,39-41
+web/src/app/api/notebooks/[id]/route.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-20
+web/src/lib/notebook-store.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-102
+requirements.txt
+  s_ac35e50c633cd5::t_13c685cd7a1ad2 7
+  s_ac35e50c633cd5::t_8276b296dc2386 8
+app/rag/cli.py
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 1-81
+docs/rag-samples/rate-limits.md
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 1-11
+docs/rag-corpus/eval.json
+  s_ac35e50c633cd5::t_e7089a9c7132fd 1-331
+app/rag/chunking.py
+  s_ac35e50c633cd5::t_2aafac2fd28800 1-5,7-11,15,17-25,27-28,37-38,41-43,49,51,53-54
+  s_ac35e50c633cd5::t_b84305ea0a8df7 12-14,16,26,29,36,50,52
+  s_ac35e50c633cd5::t_cbcdf6f8515328 6,30-35,39-40,44-48
+AGENTS.md
+  s_ac35e50c633cd5::t_1c9524e9f71c46 27,40,42
+  s_ac35e50c633cd5::t_f5e666b2ef14d5 16,33,39
+app/rag/prompt.py
+  s_ac35e50c633cd5::t_2028a8d1320cf9 1-29
+web/src/components/chat/notebook-bar.tsx
+  s_ac35e50c633cd5::t_d557986d2f234a 1-25
+web/src/app/api/ingest/route.ts
+  s_ac35e50c633cd5::t_c9ae2df2e3e441 1-19
+tests/test_api.py
+  s_ac35e50c633cd5::t_4357068b7d4b3e 521-602
+  s_ac35e50c633cd5::t_3bdd22d96d75c4 414-419,422-520
+  s_ac35e50c633cd5::t_5cc9f033a2bfae 420-421
+  s_ac35e50c633cd5::t_8b3270c25f23ba 11-13,15,35,52,54-69,268-413
+web/src/hooks/use-notebooks.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-12
+web/src/lib/notebooks.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-39
+app/rag/retrieval.py
+  s_ac35e50c633cd5::t_b84305ea0a8df7 14,16,18-19,24
+  s_ac35e50c633cd5::t_2aafac2fd28800 1-13,15,17,20-23
+app/rag/__init__.py
+  s_ac35e50c633cd5::t_2aafac2fd28800 1
+app/rag/embeddings.py
+  s_ac35e50c633cd5::t_9fc1b7323b71e1 6
+  s_ac35e50c633cd5::t_2aafac2fd28800 1-5,7-48
+web/src/lib/ingest.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-8,11-41
+  s_ac35e50c633cd5::t_c5c08f38ef0169 9-10
+docs/rag-eval/README.md
+  s_ac35e50c633cd5::t_448da2519e3b70 1-12
+docs/rag-samples/espresso-guide.txt
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 1-4,6-12
+  s_ac35e50c633cd5::t_7884a903aadca3 5
+docs/rag-corpus/store-locations.txt
+  s_ac35e50c633cd5::t_19e1253a71f223 1-25
+web/src/hooks/use-source-upload.ts
+  s_ac35e50c633cd5::t_c5c08f38ef0169 1-39
+docs/rag-samples/token-rotation.md
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 1-18
+tests/test_hygiene.py
+  s_ac35e50c633cd5::t_a035af3429c26c 24
+  s_ac35e50c633cd5::t_3e190061a22b0c 1-23,25-73
+app/catalog.py
+  s_ac35e50c633cd5::t_8276b296dc2386 43-71
+pytest.ini
+  s_ac35e50c633cd5::t_ed6e55da630e49 4-5
+docs/rag-corpus/returns-policy.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-40
+docs/rag-corpus/staff-onboarding.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-42
+web/src/components/chat/message.tsx
+  s_ac35e50c633cd5::t_2b6af999172f09 7,49,59-69
+web/src/components/chat/attach-menu.tsx
+  s_ac35e50c633cd5::t_c5c08f38ef0169 1-54
+Makefile
+  s_ac35e50c633cd5::t_b178a856b199d7 52
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 43,45-47
+  s_ac35e50c633cd5::t_537da4a7ed2ede 44,48
+  s_ac35e50c633cd5::t_d23fecde7e17f3 11,49-51
+  s_ac35e50c633cd5::t_cb09f5d81026d7 53
+docs/rag-eval/RESULTS.md
+  s_ac35e50c633cd5::t_ac66f0ed929858 1-65
+app/rag/eval.py
+  s_ac35e50c633cd5::t_cbcdf6f8515328 1-12,14-16,18-21,23-128,131,137,142-143,164-165,173-275,277-288,293-302,306-396,399-406,409-414,416-435
+  s_ac35e50c633cd5::t_b178a856b199d7 13,22,129-130,132-136,138-141,144-163,166-172,303-304,407-408
+  s_ac35e50c633cd5::t_c0c7b5c8cce676 276,289-292,305,415
+  s_ac35e50c633cd5::t_8d2728be610e55 17,397-398
+web/src/components/chat/notebook-dialog.tsx
+  s_ac35e50c633cd5::t_8e44ef25929cd8 1-14,16-17,19-53,55-150
+  s_ac35e50c633cd5::t_c5c08f38ef0169 15,18,54
+web/src/components/chat/chat.tsx
+  s_ac35e50c633cd5::t_d67bf11b727f8a 110-111,173
+  s_ac35e50c633cd5::t_d557986d2f234a 3,11,15-16,20-21,25,38-40,44,52-53,60-62,92-98,100,104,109,112-113,115-131,134,159-160,170-172,174-176,180-181,185,190-192,204-205,211-228,277,281-287,290-292
+  s_ac35e50c633cd5::t_c5c08f38ef0169 12,17,26,47,101,114,263-276,278-280
+web/src/lib/chat.ts
+  s_ac35e50c633cd5::t_c9ae2df2e3e441 8-17,23,38,75-93
+  s_ac35e50c633cd5::t_6bb55b880878c0 94-95
+docs/rag-corpus/incident-runbook.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-41
+docs/rag-corpus/shipping.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-33
+app/settings.py
+  s_ac35e50c633cd5::t_8276b296dc2386 22-26,28-30,38-44,70-72,74-76
+  s_ac35e50c633cd5::t_6cf5d7da40eef4 27,34,73,77
+  s_ac35e50c633cd5::t_e651d261b490dd 31-32,35-36,45-46,78-79
+  s_ac35e50c633cd5::t_9abf1d990cf347 33
+  s_ac35e50c633cd5::t_f280175fd330cf 37
+web/src/components/chat/markdown.tsx
+  s_ac35e50c633cd5::t_2b6af999172f09 10-11,44,52-62
+web/src/hooks/use-chat.ts
+  s_ac35e50c633cd5::t_30c05680d792f1 9,13-14,49-51,82
+  s_ac35e50c633cd5::t_c9ae2df2e3e441 6-8,10-12,15,60-61
+app/main.py
+  s_ac35e50c633cd5::t_e651d261b490dd 32,79-86,126-133,140-142
+  s_ac35e50c633cd5::t_7805ebc388a390 13,21-22,26-28,31,33,44-47,60,63-64,110-117,119,123,125,134-139,143-145,147,188-189,214-224,228-243,247-249
+  s_ac35e50c633cd5::t_b84305ea0a8df7 9,20,25,225-227,244-246,250-274
+  s_ac35e50c633cd5::t_6677ba4db566f0 275
+app/providers/openai.py
+  s_ac35e50c633cd5::t_9fc1b7323b71e1 9,84-103
+  s_ac35e50c633cd5::t_d39449b6d623f6 104-106
+tests/test_rag.py
+  s_ac35e50c633cd5::t_8b3270c25f23ba 15
+  s_ac35e50c633cd5::t_7884a903aadca3 1-14,16-49,51-129
+  s_ac35e50c633cd5::t_3bdd22d96d75c4 130-137
+  s_ac35e50c633cd5::t_ac66f0ed929858 50
+app/rag/store.py
+  s_ac35e50c633cd5::t_1f38402a692883 61,63,66-78,173-174
+  s_ac35e50c633cd5::t_b84305ea0a8df7 33-44,49-54,64,82-83,94-105,112,127,136-140,147,161-170
+  s_ac35e50c633cd5::t_2aafac2fd28800 1-32,45-48,55-60,62,65,79-81,84-93,106-111,113-126,128-135,141-146,148-160,171-172,175
+docker-compose.yml
+  s_ac35e50c633cd5::t_13c685cd7a1ad2 18
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 10,13-17,19-22,38-40
+tests/test_eval.py
+  s_ac35e50c633cd5::t_4357068b7d4b3e 1-79,83-115,119-120,122
+  s_ac35e50c633cd5::t_448da2519e3b70 121,123-124
+  s_ac35e50c633cd5::t_a035af3429c26c 80-82,116-118
+tests/fakes.py
+  s_ac35e50c633cd5::t_8b3270c25f23ba 1-32
+docs/rag-corpus/ebike-battery-care.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-38
+app/rag/rewrite.py
+  s_ac35e50c633cd5::t_d23fecde7e17f3 1-45
+web/src/components/chat/citations.tsx
+  s_ac35e50c633cd5::t_2b6af999172f09 1-85
+web/src/components/chat/sources-dialog.tsx
+  s_ac35e50c633cd5::t_c5c08f38ef0169 5,9,12,22,27,30
+  s_ac35e50c633cd5::t_8e44ef25929cd8 1-4,6-8,10-11,13-21,23-26,28-29,31-110
+app/providers/gemini.py
+  s_ac35e50c633cd5::t_9fc1b7323b71e1 11,89-123
+app/rag/service.py
+  s_ac35e50c633cd5::t_b84305ea0a8df7 30-35,49,61-65,75,88-95
+  s_ac35e50c633cd5::t_9abf1d990cf347 42,50,52-54,69,77-83
+  s_ac35e50c633cd5::t_2028a8d1320cf9 1-29,36-41,43-48,51,55-60,66-68,70-74,76,84-87,96-121
+app/rag/ingest.py
+  s_ac35e50c633cd5::t_2aafac2fd28800 1-24,27,29,38-43
+  s_ac35e50c633cd5::t_b84305ea0a8df7 25,28,44-46
+  s_ac35e50c633cd5::t_cbcdf6f8515328 26,30-37
+THIRD_PARTY_NOTICES.md
+  s_ac35e50c633cd5::t_60d3e36cbde5ff 27-29
+web/src/components/chat/sidebar.tsx
+  s_ac35e50c633cd5::t_0d92202d122f03 5-6,14,25,29-32,38-41,59,61,80,84-85,89,107-141,145-146,150,155-157,162-164,170,175-177,221,261,264-288,299,301-303,316
+web/src/components/chat/composer.tsx
+  s_ac35e50c633cd5::t_c5c08f38ef0169 4,14,22-23,53
+  s_ac35e50c633cd5::t_30c05680d792f1 12-13,19-21,34,37,60-61,85
+web/src/app/api/notebooks/[id]/sources/route.ts
+  s_ac35e50c633cd5::t_fc95365040996d 1-20
+web/src/components/chat/source-parts.tsx
+  s_ac35e50c633cd5::t_8e44ef25929cd8 1-29
+docs/rag-corpus/maintenance-schedule.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-41
+docs/rag-corpus/bike-assembly.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-39
+docs/rag-corpus/warranty.md
+  s_ac35e50c633cd5::t_19e1253a71f223 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e44c41b06cb4951869bf04c00d2edd2cd29fcdc3",
+  "prompts": {},
+  "humans": {
+    "h_313d0615ca5df6": {
+      "author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  },
+  "sessions": {
+    "s_ac35e50c633cd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4efea591-70a3-417a-a18c-0ff683684c5b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Saqib Hashmi <saqib.hashmi@deliveryhero.com>"
+    }
+  }
+}
