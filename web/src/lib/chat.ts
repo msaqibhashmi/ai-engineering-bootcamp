@@ -5,11 +5,22 @@ export type Usage = {
   cost_usd: number;
 };
 
+/** A document chunk the answer was grounded in. `n` is the [n] marker used in the text. */
+export type Source = {
+  n: number;
+  source: string;
+  chunk_index: number;
+  start: number;
+  score: number;
+  text: string;
+};
+
 export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
   usage?: Usage;
+  sources?: Source[];
   error?: string;
 };
 
@@ -24,6 +35,7 @@ export type ModelInfo = {
 };
 
 export type SSEEvent =
+  | { event: "sources"; data: { sources: Source[] } }
   | { event: "token"; data: { text: string } }
   | { event: "usage"; data: Usage }
   | { event: "error"; data: { message: string; code: number } }
@@ -58,6 +70,27 @@ export async function* readSSE(stream: ReadableStream<Uint8Array>): AsyncGenerat
   } finally {
     reader.releaseLock();
   }
+}
+
+export type IngestResult = {
+  doc_id: string;
+  source: string;
+  chunks: number;
+  chunk_size: number;
+  chunk_overlap: number;
+};
+
+/** Message for a failed /api/ingest call, including FastAPI validation details. */
+export async function ingestErrorMessage(res: Response): Promise<string> {
+  try {
+    const body = await res.json();
+    if (typeof body.detail === "string") return body.detail;
+    const first = Array.isArray(body.detail) ? body.detail[0] : undefined;
+    if (first?.msg) return String(first.msg);
+  } catch {
+    // fall through
+  }
+  return `Upload failed (${res.status})`;
 }
 
 /** Best-effort, human-readable message for a failed HTTP response. */

@@ -3,7 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type ChatMessage, type EffortChoice, errorMessage, readSSE } from "@/lib/chat";
 
-export function useChat({ model, effort }: { model: string | undefined; effort: EffortChoice }) {
+export function useChat({
+  model,
+  effort,
+  notebookId,
+}: {
+  model: string | undefined;
+  effort: EffortChoice;
+  /** Set while a notebook is open: answers then come from that notebook's sources only. */
+  notebookId?: string;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState(false);
   // Mirror of `messages` so callbacks always see the latest list without stale closures.
@@ -37,6 +46,9 @@ export function useChat({ model, effort }: { model: string | undefined; effort: 
           body: JSON.stringify({
             model,
             effort: effort === "auto" ? undefined : effort,
+            // Regular chats never use documents; notebook chats always do, scoped to the notebook.
+            use_rag: notebookId !== undefined,
+            notebook_id: notebookId,
             messages: history
               .filter((m) => m.content.trim() && !m.error)
               .map(({ role, content }) => ({ role, content })),
@@ -45,7 +57,8 @@ export function useChat({ model, effort }: { model: string | undefined; effort: 
         if (!res.ok || !res.body) throw new Error(await errorMessage(res));
 
         for await (const ev of readSSE(res.body)) {
-          if (ev.event === "token") patch((m) => ({ ...m, content: m.content + ev.data.text }));
+          if (ev.event === "sources") patch((m) => ({ ...m, sources: ev.data.sources }));
+          else if (ev.event === "token") patch((m) => ({ ...m, content: m.content + ev.data.text }));
           else if (ev.event === "usage") patch((m) => ({ ...m, usage: ev.data }));
           else if (ev.event === "error") throw new Error(ev.data.message);
         }
@@ -66,7 +79,7 @@ export function useChat({ model, effort }: { model: string | undefined; effort: 
         }
       }
     },
-    [commit, model, effort],
+    [commit, model, effort, notebookId],
   );
 
   const send = useCallback(

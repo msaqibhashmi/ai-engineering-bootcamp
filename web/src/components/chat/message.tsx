@@ -4,6 +4,7 @@ import { AlertCircleIcon, CheckIcon, CopyIcon, RefreshCwIcon } from "lucide-reac
 import { useState } from "react";
 import { TipButton } from "@/components/ui/tip-button";
 import type { ChatMessage } from "@/lib/chat";
+import { SourceList, linkCitations } from "./citations";
 import { Markdown } from "./markdown";
 
 function Dots() {
@@ -45,7 +46,7 @@ export function Message({
 
   const waiting = streaming && isLast && !message.content;
   const busy = streaming && isLast;
-  const { usage } = message;
+  const { usage, sources } = message;
 
   async function copy() {
     await navigator.clipboard.writeText(message.content);
@@ -55,7 +56,17 @@ export function Message({
 
   return (
     <div className="flex flex-col gap-2">
-      {waiting ? <Dots /> : message.content && <Markdown>{message.content}</Markdown>}
+      {waiting ? (
+        <Dots />
+      ) : (
+        message.content && (
+          <Markdown sources={sources}>
+            {sources ? linkCitations(message.content, sources.length) : message.content}
+          </Markdown>
+        )
+      )}
+
+      {sources && sources.length > 0 && !busy && <SourceList sources={sources} />}
 
       {message.error && (
         <div

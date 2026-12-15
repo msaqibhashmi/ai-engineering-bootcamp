@@ -13,6 +13,7 @@ Read `web/AGENTS.md` before touching `web/`: this Next.js version (16.x) differs
 | API tests (in Docker) | `make test` |
 | Web typecheck / lint / build | `cd web && npx tsc --noEmit && npm run lint && npm run build` |
 | Web hot reload | `make web-dev` |
+| RAG retrieval eval | `make rag-eval` (`CMD=run\|sweep\|answers`); data in `docs/rag-corpus/`, results in `docs/rag-eval/RESULTS.md` |
 
 Compose is invoked as `docker compose` or `docker-compose`, whichever exists; the Makefile detects it. Run compose through `make` so `API_ACCESS_TOKEN` is set. Before finishing a change, run `make test`, then `tsc`, `lint`, and `make up` for anything touching both sides.
 
@@ -23,21 +24,22 @@ Browser -> web (Next.js server routes) -> api (FastAPI) -> Gemini | OpenAI | Ant
 ```
 
 - The browser never talks to the API. `web/src/app/api/*/route.ts` proxy with `web/src/lib/upstream.ts`, which adds the bearer token and the client IP. Keep it that way: no token or API URL in client code.
-- `/chat/stream` returns SSE events `token`, `usage`, `done`, `error`; `web/src/lib/chat.ts` (`readSSE`) parses them.
+- `/chat/stream` returns SSE events `sources` (only with `use_rag`), `token`, `usage`, `done`, `error`; `web/src/lib/chat.ts` (`readSSE`) parses them.
 
 ### API (`app/`)
 
 | File | Role |
 |------|------|
-| `settings.py` | Frozen `Settings` from env (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEFAULT_MODEL`, `API_ACCESS_TOKEN`, `RATE_LIMIT_PER_MIN`); `providers` = those with a key |
+| `settings.py` | Frozen `Settings` from env (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEFAULT_MODEL`, `API_ACCESS_TOKEN`, `RATE_LIMIT_PER_MIN`, plus the RAG settings `EMBEDDING_MODEL`, `QDRANT_URL`, `QDRANT_COLLECTION`, `RAG_CHUNK_SIZE`, `RAG_CHUNK_OVERLAP`, `RAG_TOP_K`, `RAG_SCORE_THRESHOLD`, `RAG_MARKDOWN_AWARE`, `RAG_QUERY_REWRITE`, `RAG_REWRITE_MODEL`); `providers` = those with a key |
 | `catalog.py` | Model allow-list, owning provider, prices, supported reasoning efforts per model. **Add or change models here only.** |
 | `schemas.py` | Pydantic request/response models and input limits |
 | `guard.py` | Bearer auth and sliding-window rate limit |
 | `gateway.py` | Provider-neutral `Delta`/`Finished`/`UpstreamError`, the `Gateway` protocol, `MultiGateway` (routes by model) and `build_gateway` |
 | `providers/` | `gemini.py`, `openai.py`, `anthropic.py`: the only code that imports each SDK |
-| `main.py` | `create_app(settings, gateway)` and routes |
+| `rag/` | RAG: `chunking.py`, `embeddings.py` (protocol; SDK classes in `providers/`), `store.py` (Qdrant), `ingest.py`, `retrieval.py`, `prompt.py`, `rewrite.py` (follow-up query rewriting), `service.py` (`Rag`, used by `main.py`), `cli.py`, `eval.py` (retrieval eval). Embedding models live in `catalog.py` |
+| `main.py` | `create_app(settings, gateway, rag)` and routes, including `POST /ingest`, `POST /retrieve` and `use_rag` on `/chat/stream` |
 
-Tests inject a fake gateway through `create_app`; they need no key or network.
+Tests inject a fake gateway (and fake embedder with in-memory Qdrant, see `tests/fakes.py`) through `create_app`; they need no key, network or Qdrant server.
 
 ### Web (`web/src/`)
 

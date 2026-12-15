@@ -1,0 +1,331 @@
+{
+  "description": "Synthetic evaluation set for the Fernwick Cycles corpus. A retrieved chunk is relevant when it comes from `source` and contains one of the `evidence` phrases (whitespace-insensitive). `history` holds earlier turns for follow-up questions. Unanswerable cases should retrieve nothing above the score threshold.",
+  "cases": [
+    {
+      "id": "ret-window",
+      "question": "How many days do I have to return a bike?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "within 30 days of the delivery date"
+      ]
+    },
+    {
+      "id": "ret-helmet",
+      "question": "Can I return a helmet I already wore?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "Helmets cannot be returned once they have been worn"
+      ]
+    },
+    {
+      "id": "ret-shipping",
+      "question": "What does return shipping cost if I just changed my mind about a bike?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "flat $45 return shipping"
+      ]
+    },
+    {
+      "id": "ret-refund",
+      "question": "How long until I get my refund?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "within 5 business days after the returned"
+      ]
+    },
+    {
+      "id": "ret-exchange",
+      "question": "Can I swap my bike for another frame size?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "exchange a bike for a different frame size once"
+      ]
+    },
+    {
+      "id": "war-frame",
+      "question": "How long is the frame warranty?",
+      "answerable": true,
+      "source": "warranty.md",
+      "evidence": [
+        "lifetime warranty for the original owner"
+      ]
+    },
+    {
+      "id": "war-battery",
+      "question": "What is the warranty on an e-bike battery?",
+      "answerable": true,
+      "source": "warranty.md",
+      "evidence": [
+        "2 years or 500 full charge cycles"
+      ]
+    },
+    {
+      "id": "war-serial",
+      "question": "Where do I find the serial number for a warranty claim?",
+      "answerable": true,
+      "source": "warranty.md",
+      "evidence": [
+        "stamped under the bottom bracket"
+      ]
+    },
+    {
+      "id": "war-commercial",
+      "question": "Does the warranty change if I use the bike for courier deliveries?",
+      "answerable": true,
+      "source": "warranty.md",
+      "evidence": [
+        "reduced frame warranty of 3 years"
+      ]
+    },
+    {
+      "id": "ship-free",
+      "question": "Is shipping free?",
+      "answerable": true,
+      "source": "shipping.md",
+      "evidence": [
+        "free for orders over $150"
+      ]
+    },
+    {
+      "id": "ship-battery-intl",
+      "question": "Can you ship e-bike batteries to the UK?",
+      "answerable": true,
+      "source": "shipping.md",
+      "evidence": [
+        "cannot ship e-bike batteries internationally"
+      ]
+    },
+    {
+      "id": "ship-cutoff",
+      "question": "What is the cut-off time for same-day dispatch?",
+      "answerable": true,
+      "source": "shipping.md",
+      "evidence": [
+        "Orders placed before the 2pm cut-off ship the same day"
+      ]
+    },
+    {
+      "id": "bat-storage",
+      "question": "What charge level should I store the battery at?",
+      "answerable": true,
+      "source": "ebike-battery-care.md",
+      "evidence": [
+        "40 to 60 percent charge"
+      ]
+    },
+    {
+      "id": "bat-lights",
+      "question": "What does it mean when the battery shows three blinking red lights?",
+      "answerable": true,
+      "source": "ebike-battery-care.md",
+      "evidence": [
+        "Three blinking red lights mean the battery is overheated"
+      ]
+    },
+    {
+      "id": "asm-pedals",
+      "question": "What torque should I use for the pedals?",
+      "answerable": true,
+      "source": "bike-assembly.md",
+      "evidence": [
+        "pedals to 35 Nm"
+      ]
+    },
+    {
+      "id": "asm-pressure",
+      "question": "What tire pressure for a mountain bike at assembly?",
+      "answerable": true,
+      "source": "bike-assembly.md",
+      "evidence": [
+        "mountain bikes need 35 PSI"
+      ]
+    },
+    {
+      "id": "mnt-chain-lube",
+      "question": "How often should I lube my chain?",
+      "answerable": true,
+      "source": "maintenance-schedule.md",
+      "evidence": [
+        "every 150 kilometres"
+      ]
+    },
+    {
+      "id": "mnt-chain-wear",
+      "question": "At what wear percentage should I replace the chain?",
+      "answerable": true,
+      "source": "maintenance-schedule.md",
+      "evidence": [
+        "0.75 percent wear"
+      ]
+    },
+    {
+      "id": "hr-pto",
+      "question": "How many vacation days do new full-time employees get?",
+      "answerable": true,
+      "source": "staff-onboarding.md",
+      "evidence": [
+        "20 days of paid time off per year"
+      ]
+    },
+    {
+      "id": "hr-discount",
+      "question": "What discount do employees get on accessories?",
+      "answerable": true,
+      "source": "staff-onboarding.md",
+      "evidence": [
+        "40 percent discount on accessories"
+      ]
+    },
+    {
+      "id": "store-monday",
+      "question": "Which store is closed on Mondays?",
+      "answerable": true,
+      "source": "store-locations.txt",
+      "evidence": [
+        "closed every Monday"
+      ]
+    },
+    {
+      "id": "store-test-ride",
+      "question": "Where can I test ride an e-bike?",
+      "answerable": true,
+      "source": "store-locations.txt",
+      "evidence": [
+        "only store with an e-bike test track"
+      ]
+    },
+    {
+      "id": "ops-sev1",
+      "question": "How quickly must we respond to a SEV1?",
+      "answerable": true,
+      "source": "incident-runbook.md",
+      "evidence": [
+        "Respond within 5 minutes"
+      ]
+    },
+    {
+      "id": "ops-rollback",
+      "question": "What command rolls back a bad release?",
+      "answerable": true,
+      "source": "incident-runbook.md",
+      "evidence": [
+        "deploy rollback --to previous"
+      ]
+    },
+    {
+      "id": "ops-rate-limit",
+      "question": "What is the API rate limit per key?",
+      "answerable": true,
+      "source": "incident-runbook.md",
+      "evidence": [
+        "100 requests per minute for each API key"
+      ]
+    },
+    {
+      "id": "fu-motor",
+      "question": "And what about the motor?",
+      "answerable": true,
+      "source": "warranty.md",
+      "evidence": [
+        "E-bike motor:** 3 years"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "How long is the warranty on an e-bike battery?"
+        },
+        {
+          "role": "assistant",
+          "content": "The battery is covered for 2 years or 500 charge cycles, whichever comes first."
+        }
+      ]
+    },
+    {
+      "id": "fu-return-cost",
+      "question": "And how much does it cost to send it back if I just don't like it?",
+      "answerable": true,
+      "source": "returns-policy.md",
+      "evidence": [
+        "flat $45 return shipping"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "Can I return a bike bought online?"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, unused bikes can be returned within 30 days of delivery."
+        }
+      ]
+    },
+    {
+      "id": "fu-parking",
+      "question": "Does it have parking?",
+      "answerable": true,
+      "source": "store-locations.txt",
+      "evidence": [
+        "Free parking is available behind the building"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "What are the Riverside store opening hours?"
+        },
+        {
+          "role": "assistant",
+          "content": "Monday to Saturday 9am to 7pm, and Sunday 10am to 5pm."
+        }
+      ]
+    },
+    {
+      "id": "fu-charge-time",
+      "question": "How long does that take?",
+      "answerable": true,
+      "source": "ebike-battery-care.md",
+      "evidence": [
+        "full charge takes about 4.5 hours"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "How do I charge the e-bike battery?"
+        },
+        {
+          "role": "assistant",
+          "content": "Charge it indoors at room temperature with the charger that came with the bike."
+        }
+      ]
+    },
+    {
+      "id": "neg-capital",
+      "question": "What is the capital of Australia?",
+      "answerable": false
+    },
+    {
+      "id": "neg-skateboard",
+      "question": "Do you sell skateboards?",
+      "answerable": false
+    },
+    {
+      "id": "neg-router",
+      "question": "How do I reset my router password?",
+      "answerable": false
+    },
+    {
+      "id": "neg-financing",
+      "question": "Do you offer financing or monthly payment plans for bikes?",
+      "answerable": false
+    },
+    {
+      "id": "neg-ceo",
+      "question": "What is the favourite colour of the chief executive?",
+      "answerable": false
+    }
+  ]
+}

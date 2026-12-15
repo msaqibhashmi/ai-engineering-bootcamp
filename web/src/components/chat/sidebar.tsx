@@ -2,6 +2,8 @@
 
 import {
   MoreHorizontalIcon,
+  NotebookIcon,
+  NotebookPenIcon,
   PanelLeftCloseIcon,
   PanelLeftIcon,
   PencilIcon,
@@ -9,9 +11,8 @@ import {
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,17 +22,23 @@ import {
 import { TipButton } from "@/components/ui/tip-button";
 import { BRAND } from "@/lib/brand";
 import { type Conversation, groupByRecency } from "@/lib/conversations";
+import type { Notebook } from "@/lib/notebooks";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
-function ChatRow({
-  conversation: c,
+function NavRow({
+  title,
+  kind,
+  icon,
   active,
   onSelect,
   onRename,
   onDelete,
 }: {
-  conversation: Conversation;
+  title: string;
+  /** "Chat" or "Notebook": used in accessible names. */
+  kind: string;
+  icon?: ReactNode;
   active: boolean;
   onSelect: () => void;
   onRename: (title: string) => void;
@@ -49,9 +56,9 @@ function ChatRow({
       <li className="px-1 py-0.5">
         <input
           autoFocus
-          defaultValue={c.title}
+          defaultValue={title}
           maxLength={100}
-          aria-label="Chat name"
+          aria-label={`${kind} name`}
           onFocus={(e) => e.currentTarget.select()}
           onBlur={(e) => finish(true, e.currentTarget.value)}
           onKeyDown={(e) => {
@@ -70,15 +77,16 @@ function ChatRow({
         onClick={onSelect}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "w-full truncate rounded-lg px-3 py-2 pr-9 text-left text-sm transition-colors hover:bg-muted",
+          "flex w-full items-center gap-2 rounded-lg px-3 py-2 pr-9 text-left text-sm transition-colors hover:bg-muted",
           active && "bg-muted font-medium",
         )}
       >
-        {c.title}
+        {icon}
+        <span className="truncate">{title}</span>
       </button>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Chat options: ${c.title}`}
+          aria-label={`${kind} options: ${title}`}
           className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full opacity-0 transition-opacity duration-200 outline-none group-hover:opacity-100 hover:bg-background focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:opacity-100"
         >
           <MoreHorizontalIcon className="size-4" />
@@ -96,29 +104,77 @@ function ChatRow({
   );
 }
 
+/** "New" offers a regular chat or a notebook. `rail` is the icon-only variant for the slim sidebar. */
+function NewMenu({
+  rail = false,
+  onNewChat,
+  onNewNotebook,
+}: {
+  rail?: boolean;
+  onNewChat: () => void;
+  onNewNotebook: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="New"
+        className={
+          rail
+            ? "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 ease-out outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+            : "inline-flex h-8 w-full cursor-pointer items-center justify-start gap-2 rounded-lg bg-secondary px-2.5 text-sm font-medium text-secondary-foreground transition-colors outline-none hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+        }
+      >
+        <SquarePenIcon className="size-4" />
+        {!rail && "New"}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side={rail ? "right" : "bottom"} finalFocus={false}>
+        <DropdownMenuItem onClick={onNewChat}>
+          <SquarePenIcon /> New chat
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onNewNotebook}>
+          <NotebookPenIcon /> New notebook
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function Sidebar({
   conversations,
   activeId,
+  notebooks,
+  activeNotebookId,
   collapsed,
   mobileOpen,
   onNewChat,
+  onNewNotebook,
   onSearch,
   onSelect,
   onRename,
   onDelete,
+  onSelectNotebook,
+  onRenameNotebook,
+  onDeleteNotebook,
   onClose,
 }: {
   conversations: Conversation[];
   activeId: string;
+  notebooks: Notebook[];
+  /** Set while a notebook is open; then no regular chat is highlighted. */
+  activeNotebookId: string | null;
   /** Desktop: shrink to a slim icon rail. */
   collapsed: boolean;
   /** Mobile: slide the sidebar over the chat. */
   mobileOpen: boolean;
   onNewChat: () => void;
+  onNewNotebook: () => void;
   onSearch: () => void;
   onSelect: (id: string) => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  onSelectNotebook: (id: string) => void;
+  onRenameNotebook: (id: string, title: string) => void;
+  onDeleteNotebook: (id: string) => void;
   onClose: () => void;
 }) {
   const groups = groupByRecency(conversations);
@@ -162,9 +218,7 @@ export function Sidebar({
             />
             <PanelLeftIcon className="absolute size-5 scale-75 opacity-0 transition-all duration-200 ease-out group-hover/button:scale-100 group-hover/button:opacity-100 group-focus-visible/button:scale-100 group-focus-visible/button:opacity-100" />
           </TipButton>
-          <TipButton label="New" side="right" variant="ghost" size="icon" onClick={onNewChat}>
-            <SquarePenIcon />
-          </TipButton>
+          <NewMenu rail onNewChat={onNewChat} onNewNotebook={onNewNotebook} />
           <TipButton label="Search" side="right" variant="ghost" size="icon" onClick={onSearch}>
             <SearchIcon />
           </TipButton>
@@ -204,12 +258,34 @@ export function Sidebar({
         </div>
 
         <div className="flex flex-col gap-2 p-3">
-          <Button variant="secondary" className="justify-start gap-2" onClick={onNewChat}>
-            <SquarePenIcon /> New
-          </Button>
+          <NewMenu onNewChat={onNewChat} onNewNotebook={onNewNotebook} />
         </div>
 
-        <nav aria-label="Chats" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+        <nav aria-label="Notebooks and chats" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+          <div className="mb-3">
+            <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">Notebooks</h2>
+            {notebooks.length === 0 ? (
+              <p className="px-3 py-1.5 text-xs text-muted-foreground">
+                Notebooks answer from the files you add.
+              </p>
+            ) : (
+              <ul>
+                {notebooks.map((n) => (
+                  <NavRow
+                    key={n.id}
+                    title={n.title}
+                    kind="Notebook"
+                    icon={<NotebookIcon className="size-4 shrink-0 text-muted-foreground" />}
+                    active={n.id === activeNotebookId}
+                    onSelect={() => onSelectNotebook(n.id)}
+                    onRename={(title) => onRenameNotebook(n.id, title)}
+                    onDelete={() => onDeleteNotebook(n.id)}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+
           {groups.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
               Your chats will appear here.
@@ -220,10 +296,11 @@ export function Sidebar({
                 <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</h2>
                 <ul>
                   {group.items.map((c) => (
-                    <ChatRow
+                    <NavRow
                       key={c.id}
-                      conversation={c}
-                      active={c.id === activeId}
+                      title={c.title}
+                      kind="Chat"
+                      active={activeNotebookId === null && c.id === activeId}
                       onSelect={() => onSelect(c.id)}
                       onRename={(title) => onRename(c.id, title)}
                       onDelete={() => onDelete(c.id)}
@@ -236,7 +313,7 @@ export function Sidebar({
         </nav>
 
         <div className="flex items-center justify-between border-t px-3 py-2">
-          <p className="text-xs text-muted-foreground">Chats are saved in this browser</p>
+          <p className="text-xs text-muted-foreground">Chats and notebooks are saved in this browser</p>
           <ThemeToggle />
         </div>
         </div>

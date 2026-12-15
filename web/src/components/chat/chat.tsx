@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftIcon } from "lucide-react";
+import { NotebookIcon, PanelLeftIcon, PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,22 @@ import { TipButton } from "@/components/ui/tip-button";
 import { useChat } from "@/hooks/use-chat";
 import { useChatSettings } from "@/hooks/use-chat-settings";
 import { useConversations } from "@/hooks/use-conversations";
+import { useNotebooks } from "@/hooks/use-notebooks";
+import { useSourceUpload } from "@/hooks/use-source-upload";
 import { BRAND } from "@/lib/brand";
 import { conversationStore } from "@/lib/conversation-store";
+import { deleteRemote } from "@/lib/ingest";
+import { notebookStore } from "@/lib/notebook-store";
+import { AttachMenu } from "./attach-menu";
 import { Composer } from "./composer";
 import { Message } from "./message";
+import { NotebookBar } from "./notebook-bar";
+import { NotebookDialog } from "./notebook-dialog";
 import { EffortPicker, ModelPicker } from "./pickers";
 import { SearchDialog } from "./search-dialog";
 import { Sidebar } from "./sidebar";
+import { SourcesDialog } from "./sources-dialog";
+import { UploadStatusList } from "./source-parts";
 
 const SUGGESTIONS = [
   "Explain retrieval-augmented generation in simple terms",
@@ -26,23 +35,31 @@ const SUGGESTIONS = [
 export function Chat() {
   const settings = useChatSettings();
   const conversations = useConversations();
+  const notebooks = useNotebooks();
+  // The open notebook, if any. Chats inside it always use RAG on its sources; regular chats never do.
+  const [activeNotebookId, setActiveNotebookId] = useState<string | null>(null);
   const { messages, streaming, send, regenerate, stop, load, getMessages } = useChat({
     model: settings.model,
     effort: settings.effort,
+    notebookId: activeNotebookId ?? undefined,
   });
 
+  const uploads = useSourceUpload(activeNotebookId);
   const [activeId, setActiveId] = useState(() => crypto.randomUUID());
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [newNotebookOpen, setNewNotebookOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
   // Save the conversation when a reply starts and when it finishes (not on every token).
   useEffect(() => {
-    conversationStore.upsert(activeId, getMessages());
-  }, [activeId, streaming, messages.length, getMessages]);
+    if (activeNotebookId) notebookStore.setMessages(activeNotebookId, getMessages());
+    else conversationStore.upsert(activeId, getMessages());
+  }, [activeId, activeNotebookId, streaming, messages.length, getMessages]);
 
   // Cmd/Ctrl+K opens search from anywhere.
   useEffect(() => {
@@ -72,18 +89,49 @@ export function Chat() {
     send(text);
   }
 
-  /** Save what's on screen (including a partial reply), then show another conversation. */
+  /** Save what's on screen, whether a chat or a notebook (including a partial reply). */
+  function saveCurrent() {
+    if (activeNotebookId) notebookStore.setMessages(activeNotebookId, getMessages());
+    else conversationStore.upsert(activeId, getMessages());
+  }
+
+  /** Show another regular conversation. */
   function switchTo(id: string, next: typeof messages) {
-    conversationStore.upsert(activeId, getMessages());
+    saveCurrent();
+    uploads.clear();
     stickToBottom.current = true;
     load(next);
+    setActiveNotebookId(null);
     setActiveId(id);
     setMobileOpen(false);
   }
 
+  function openNotebook(id: string) {
+    // Read the store, not the rendered list: a notebook created a moment ago may not be in it yet.
+    const target = notebookStore.getSnapshot().find((n) => n.id === id);
+    if (!target) return;
+    saveCurrent();
+    uploads.clear();
+    stickToBottom.current = true;
+    load(target.messages);
+    setActiveNotebookId(id);
+    setMobileOpen(false);
+  }
+
+  function deleteNotebook(id: string) {
+    notebookStore.remove(id);
+    // Best effort: also drop its chunks from the vector store.
+    void deleteRemote(`/api/notebooks/${encodeURIComponent(id)}`);
+    if (id === activeNotebookId) {
+      load([]);
+      setActiveNotebookId(null);
+      setActiveId(crypto.randomUUID());
+    }
+  }
+
   function newChat() {
     // Already on an empty chat: nothing to switch to, just keep the cursor in the box.
-    if (messages.length === 0 && !streaming) {
+    if (activeNotebookId === null && messages.length === 0 && !streaming) {
       setMobileOpen(false);
       return;
     }
@@ -108,7 +156,8 @@ export function Chat() {
     else setMobileOpen((o) => !o);
   }
 
-  const title = conversations.find((c) => c.id === activeId)?.title;
+  const notebook = notebooks.find((n) => n.id === activeNotebookId);
+  const title = notebook?.title ?? conversations.find((c) => c.id === activeId)?.title;
 
   return (
     <div className="flex h-dvh">
@@ -118,16 +167,29 @@ export function Chat() {
         conversations={conversations}
         onSelect={selectChat}
       />
+      {newNotebookOpen && (
+        <NotebookDialog
+          onOpenChange={setNewNotebookOpen}
+          onCreated={openNotebook}
+        />
+      )}
+      {sourcesOpen && notebook && <SourcesDialog notebook={notebook} onOpenChange={setSourcesOpen} />}
       <Sidebar
         conversations={conversations}
         activeId={activeId}
+        notebooks={notebooks}
+        activeNotebookId={activeNotebookId}
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onNewChat={newChat}
+        onNewNotebook={() => setNewNotebookOpen(true)}
         onSearch={() => setSearchOpen(true)}
         onSelect={selectChat}
         onRename={conversationStore.rename}
         onDelete={deleteChat}
+        onSelectNotebook={openNotebook}
+        onRenameNotebook={notebookStore.rename}
+        onDeleteNotebook={deleteNotebook}
         onClose={toggleSidebar}
       />
 
@@ -139,12 +201,31 @@ export function Chat() {
           <span className="truncate text-sm font-medium">{title ?? BRAND.name}</span>
         </header>
 
+        {notebook && <NotebookBar notebook={notebook} onSources={() => setSourcesOpen(true)} />}
+
         <div ref={scrollRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
           <div
             key={activeId}
             className="mx-auto flex min-h-full w-full max-w-3xl animate-in flex-col gap-8 px-4 py-8 duration-300 ease-out fade-in-0 slide-in-from-bottom-2"
           >
-            {messages.length === 0 ? (
+            {messages.length === 0 && notebook ? (
+              <div className="my-auto flex flex-col items-center gap-4 text-center">
+                <NotebookIcon className="size-12 text-muted-foreground" />
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-2xl font-semibold tracking-tight">{notebook.title}</h2>
+                  <p className="text-muted-foreground">
+                    {notebook.sources.length === 0
+                      ? "Add sources, then ask questions about them."
+                      : `Ask a question about your ${notebook.sources.length} source${notebook.sources.length === 1 ? "" : "s"}.`}
+                  </p>
+                </div>
+                {notebook.sources.length === 0 && (
+                  <Button onClick={() => setSourcesOpen(true)} className="cursor-pointer">
+                    <PlusIcon /> Add sources
+                  </Button>
+                )}
+              </div>
+            ) : messages.length === 0 ? (
               <div className="my-auto flex flex-col items-center gap-6 text-center">
                 <Logo id="sw-hero" className="size-16" />
                 <div className="flex flex-col gap-1">
@@ -179,10 +260,36 @@ export function Chat() {
         </div>
 
         <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-          <Composer streaming={streaming} focusKey={activeId} onSend={handleSend} onStop={stop} />
+          {notebook && uploads.rows.length > 0 && (
+            <div className="mb-2 rounded-xl border bg-muted/30 px-3 py-2 text-sm">
+              <UploadStatusList rows={uploads.rows} />
+              {!uploads.busy && (
+                <button
+                  type="button"
+                  onClick={uploads.clear}
+                  className="mt-1 cursor-pointer text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                >
+                  Dismiss
+                </button>
+              )}
+            </div>
+          )}
+          <Composer
+            leading={
+              notebook && <AttachMenu disabled={uploads.busy} onFiles={(files) => void uploads.upload(files)} />
+            }
+            streaming={streaming}
+            focusKey={activeNotebookId ?? activeId}
+            disabled={notebook !== undefined && notebook.sources.length === 0}
+            placeholder={notebook ? (notebook.sources.length === 0 ? "Add sources to start asking" : `Ask “${notebook.title}”…`) : undefined}
+            onSend={handleSend}
+            onStop={stop}
+          />
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="text-xs text-muted-foreground">
-              AI can make mistakes. Check important information.
+              {notebook
+                ? "Answers come only from this notebook's sources. Check important information."
+                : "AI can make mistakes. Check important information."}
             </p>
             <div className="flex items-center gap-0.5">
               <ModelPicker
